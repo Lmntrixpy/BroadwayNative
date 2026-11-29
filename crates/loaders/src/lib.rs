@@ -13,3 +13,5 @@
 //! over to these loaders.
 
 pub mod dol;
+pub mod elf;
+pub mod rel;

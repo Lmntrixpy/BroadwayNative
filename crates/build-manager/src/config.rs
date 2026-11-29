@@ -169,10 +169,16 @@ impl Config {
                 ));
             }
             if c.backend != "aarch64" {
-                return Err(ConfigError(format!("unknown compiler.backend `{}` (only `aarch64`)", c.backend)));
+                return Err(ConfigError(format!(
+                    "unknown compiler.backend `{}` (only `aarch64`)",
+                    c.backend
+                )));
             }
             if c.mode != "hybrid-aot" {
-                return Err(ConfigError(format!("unknown compiler.mode `{}` (only `hybrid-aot`)", c.mode)));
+                return Err(ConfigError(format!(
+                    "unknown compiler.mode `{}` (only `hybrid-aot`)",
+                    c.mode
+                )));
             }
         }
         if !raw.build.interpreter_fallback {
@@ -183,7 +189,10 @@ impl Config {
             ));
         }
         if raw.build.optimization > 2 {
-            return Err(ConfigError(format!("build.optimization must be 0, 1 or 2 (got {})", raw.build.optimization)));
+            return Err(ConfigError(format!(
+                "build.optimization must be 0, 1 or 2 (got {})",
+                raw.build.optimization
+            )));
         }
         let resolve = |p: PathBuf| if p.is_absolute() { p } else { base_dir.join(p) };
         let mut names = std::collections::HashSet::new();
@@ -200,20 +209,32 @@ impl Config {
             optimization: raw.build.optimization,
             include_system_menu: raw.build.include_system_menu,
             include_shared_modules: raw.build.include_shared_modules,
-            output: resolve(raw.build.output.unwrap_or_else(|| PathBuf::from("build-output"))),
+            output: resolve(
+                raw.build
+                    .output
+                    .unwrap_or_else(|| PathBuf::from("build-output")),
+            ),
             max_regions_per_module: raw.build.max_regions_per_module.unwrap_or(100_000),
             nand_path: raw.system.nand_path.map(resolve),
             system_menu_version: raw.system.system_menu_version,
             region: raw.system.region,
             common_key: raw.system.common_key.map(resolve),
-            games: raw.games.into_iter().map(|g| Game { name: g.name, path: resolve(g.path), enabled: g.enabled }).collect(),
+            games: raw
+                .games
+                .into_iter()
+                .map(|g| Game {
+                    name: g.name,
+                    path: resolve(g.path),
+                    enabled: g.enabled,
+                })
+                .collect(),
         })
     }
 
     /// Reads and parses a configuration file.
     pub fn load(path: &Path) -> Result<Self, ConfigError> {
-        let text =
-            std::fs::read_to_string(path).map_err(|e| ConfigError(format!("cannot read {}: {e}", path.display())))?;
+        let text = std::fs::read_to_string(path)
+            .map_err(|e| ConfigError(format!("cannot read {}: {e}", path.display())))?;
         Self::parse(&text, path.parent().unwrap_or(Path::new(".")))
     }
 
@@ -277,10 +298,19 @@ enabled = false
         let b = "[build]\ntarget = \"aarch64-apple-ios\"\n";
         assert!(err(&format!("{b}[compiler]\njit = true\n")).contains("jit"));
         assert!(err(&format!("{b}[compiler]\nbackend = \"x86\"\n")).contains("backend"));
-        assert!(err("[build]\ntarget = \"aarch64-apple-ios\"\ninterpreter_fallback = false\n").contains("interpreter"));
-        assert!(err("[build]\ntarget = \"aarch64-apple-ios\"\noptimization = 7\n").contains("optimization"));
+        assert!(
+            err("[build]\ntarget = \"aarch64-apple-ios\"\ninterpreter_fallback = false\n")
+                .contains("interpreter")
+        );
+        assert!(
+            err("[build]\ntarget = \"aarch64-apple-ios\"\noptimization = 7\n")
+                .contains("optimization")
+        );
         assert!(err("[build]\ntarget = \"x86_64-pc-windows\"\n").contains("target"));
         assert!(err(&format!("{b}typo_key = 1\n")).contains("typo_key"));
-        assert!(err(&format!("{b}[[games]]\nname=\"x\"\npath=\"a\"\n[[games]]\nname=\"x\"\npath=\"b\"\n")).contains("duplicate"));
+        assert!(err(&format!(
+            "{b}[[games]]\nname=\"x\"\npath=\"a\"\n[[games]]\nname=\"x\"\npath=\"b\"\n"
+        ))
+        .contains("duplicate"));
     }
 }
