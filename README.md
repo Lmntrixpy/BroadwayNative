@@ -73,8 +73,12 @@ All test programs are written from scratch in Rust (`bn-test-framework`).
 
 ## License
 
-**No license has been chosen yet.** The project owner will decide this; until
-then, all rights are reserved by the authors.
+BroadwayNative is licensed under the **GNU General Public License v3.0**
+(`GPL-3.0-only`), see [`LICENSE`](LICENSE).
+
+Third-party dependencies must use licences compatible with GPL-3.0 (e.g. MIT,
+Apache-2.0, BSD, ISC, Zlib, LGPL/GPL-3.0); see the dependency policy in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Documentation
 

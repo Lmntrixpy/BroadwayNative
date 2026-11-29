@@ -3,6 +3,7 @@ name = "bn-hollywood"
 description = "BroadwayNative: Hollywood chipset (memory controller, interrupts, DMA, video interface)"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

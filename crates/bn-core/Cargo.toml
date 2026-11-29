@@ -3,6 +3,7 @@ name = "bn-core"
 description = "BroadwayNative: top-level emulator session orchestration"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

@@ -3,6 +3,7 @@ name = "bn-ppc-asm"
 description = "BroadwayNative: PowerPC encoder for test programs"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

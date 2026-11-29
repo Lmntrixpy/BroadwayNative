@@ -3,6 +3,7 @@ name = "bn-ios-emulation"
 description = "BroadwayNative: Wii IOS (Starlet operating system) kernel and IPC emulation"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

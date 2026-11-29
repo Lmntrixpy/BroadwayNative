@@ -3,6 +3,7 @@ name = "bn-ppc-recompiler"
 description = "BroadwayNative: PowerPC to IR lifter"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

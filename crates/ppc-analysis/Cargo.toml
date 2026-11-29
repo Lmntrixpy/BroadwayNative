@@ -3,6 +3,7 @@ name = "bn-ppc-analysis"
 description = "BroadwayNative: guest code region analysis"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

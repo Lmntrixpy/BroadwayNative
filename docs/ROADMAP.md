@@ -9,7 +9,7 @@ empty placeholder that says so).
 - [x] README, ARCHITECTURE, ROADMAP, BUILD and component docs
 - [x] CI workflow (GitHub Actions, macOS arm64: fmt, clippy, tests)
 - [x] Example configuration `config/wiinative.example.toml`
-- [ ] Project licence (**waiting for the owner's decision**)
+- [x] Project licence: GPL-3.0-only
 
 ## M1: PowerPC fundamentals: **done**
 - [x] Register model with fixed AOT ABI layout (`bn-ppc-registers`)
@@ -55,7 +55,7 @@ empty placeholder that says so).
 - [x] `bn` CLI skeleton with working `disasm`, `inspect` (DOL),
       `compile-ppc`, `compile-dol`, `test`
 - [x] DOL loader
-- [ ] `wiinative.toml` parsing (needs a TOML parser dependency, see D6)
+- [ ] `wiinative.toml` parsing
 - [ ] Disc images (ISO/WBFS), partitions, FST; REL and ELF loaders
 - [ ] WAC artifact container, multi-game builds, deduplication
 - [ ] `bn build`, `compile-game`, `compile-system` (currently return errors)

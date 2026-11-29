@@ -3,6 +3,7 @@ name = "bn-channels"
 description = "BroadwayNative: Wii channels and System Menu integration"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

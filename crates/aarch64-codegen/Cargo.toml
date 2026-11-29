@@ -3,6 +3,7 @@ name = "bn-aarch64-codegen"
 description = "BroadwayNative: AArch64 code generator"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

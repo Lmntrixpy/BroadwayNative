@@ -11,7 +11,7 @@ members = [
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.80"
-# License intentionally not set: the project owner has not chosen a license yet.
+license = "GPL-3.0-only"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

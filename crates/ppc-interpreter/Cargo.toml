@@ -3,6 +3,7 @@ name = "bn-ppc-interpreter"
 description = "BroadwayNative: PowerPC 750CL reference interpreter"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

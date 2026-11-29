@@ -134,5 +134,19 @@ snapshots, status codes) with the core.
 | D3 | Memory faults in AOT code exit to the dispatcher, which re-executes the faulting instruction in the interpreter | Exception delivery (SRR0/SRR1/DAR/DSISR) is implemented once, in the interpreter; AOT code only has to flush state precisely. |
 | D4 | Guest registers live in `CpuState` and are promoted to SSA values inside a region; they are written back at every region exit | Gives the optimizer and register allocator full freedom inside a region with precise state at exits. |
 | D5 | Unsupported instructions end an AOT block with a "fallback" exit | Keeps the lifter small and correct; coverage grows incrementally. |
-| D6 | Zero third-party dependencies so far | Keeps the licence review trivial; will be revisited for TOML parsing and hashing in M5. |
+| D6 | Few, well-known dependencies; only GPL-3.0-compatible licences | See the dependency policy below. |
+| D8 | Project licence: GPL-3.0-only | Owner decision (2026-11-29). |
+
+## 8. Dependency policy
+
+* BroadwayNative is `GPL-3.0-only`. Every dependency (including transitive
+  ones) must be compatible with it: MIT, Apache-2.0, BSD-2/3-Clause, ISC,
+  Zlib, Unicode-3.0, MPL-2.0, LGPL-2.1+/3.0, GPL-3.0 are acceptable.
+  GPL-2.0-only, proprietary, "non-commercial" or unlicensed code is not.
+* Prefer small, widely used crates; avoid dependencies for trivial code.
+* Record each new dependency and its licence in the table below when adding it.
+
+| Crate | Used by | Licence |
+|-------|---------|---------|
+| (none yet) | | |
 | D7 | Backward branches inside a region decrement a downcount and can exit | Guarantees that native loops return to the dispatcher so interrupts and scheduling can run. |

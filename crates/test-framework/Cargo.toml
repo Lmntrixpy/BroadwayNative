@@ -3,6 +3,7 @@ name = "bn-test-framework"
 description = "BroadwayNative: shared testing utilities"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

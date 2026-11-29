@@ -3,6 +3,7 @@ name = "bn-ppc-ir"
 description = "BroadwayNative: SSA intermediate representation"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

@@ -3,6 +3,7 @@ name = "bn-build"
 description = "BroadwayNative: the `bn` command-line tool"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [[bin]]

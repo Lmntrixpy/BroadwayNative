@@ -3,6 +3,7 @@ name = "bn-wii-memory"
 description = "BroadwayNative: Wii physical memory map (MEM1, MEM2, MMIO)"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

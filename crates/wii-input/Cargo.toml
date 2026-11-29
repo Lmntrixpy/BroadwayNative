@@ -3,6 +3,7 @@ name = "bn-wii-input"
 description = "BroadwayNative: Wii Remote / controller input model"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

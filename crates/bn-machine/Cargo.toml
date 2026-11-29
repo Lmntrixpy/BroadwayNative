@@ -3,6 +3,7 @@ name = "bn-machine"
 description = "BroadwayNative: Wii machine composition (CPU + Hollywood + Starlet wiring)"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]

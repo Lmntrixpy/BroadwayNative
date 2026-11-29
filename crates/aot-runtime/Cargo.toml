@@ -3,6 +3,7 @@ name = "bn-aot-runtime"
 description = "BroadwayNative: runtime helpers for AOT code"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 
 [dependencies]
