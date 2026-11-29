@@ -153,6 +153,7 @@ version = "0.1.0"
 dependencies = [
  "bn-common",
  "bn-memory",
+ "bn-ppc-asm",
  "bn-ppc-decoder",
  "bn-ppc-registers",
 ]

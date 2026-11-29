@@ -19,7 +19,7 @@ fn spr_name(n: u32) -> String {
         287 => "pvr",
         528..=543 => {
             let k = n - 528;
-            return format!("{}bat{}{}", if k < 8 { "i" } else { "d" }, (k % 8) / 2, if k % 2 == 0 { "u" } else { "l" });
+            return format!("{}bat{}{}", if k < 8 { "i" } else { "d" }, (k % 8) / 2, if k & 1 == 0 { "u" } else { "l" });
         }
         912..=919 => return format!("gqr{}", n - 912),
         920 => "hid2",

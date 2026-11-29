@@ -13,3 +13,6 @@ bn-ppc-decoder.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+bn-ppc-asm.workspace = true
