@@ -139,6 +139,9 @@ dependencies = [
 [[package]]
 name = "bn-ppc-asm"
 version = "0.1.0"
+dependencies = [
+ "bn-ppc-decoder",
+]
 
 [[package]]
 name = "bn-ppc-decoder"
