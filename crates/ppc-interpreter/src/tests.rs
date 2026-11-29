@@ -27,12 +27,18 @@ fn machine(build: impl FnOnce(&mut Asm)) -> Machine {
     cpu.lr = STOP;
     cpu.msr = msr::FP;
     cpu.hid2 = exec::HID2_PSE | exec::HID2_LSQE;
-    Machine { cpu, ram, interp: Interpreter::default() }
+    Machine {
+        cpu,
+        ram,
+        interp: Interpreter::default(),
+    }
 }
 
 impl Machine {
     fn run(&mut self) -> &mut Self {
-        self.interp.run_until(&mut self.cpu, &mut self.ram, 10_000, |c| c.pc == STOP).unwrap();
+        self.interp
+            .run_until(&mut self.cpu, &mut self.ram, 10_000, |c| c.pc == STOP)
+            .unwrap();
         assert_eq!(self.cpu.pc, STOP, "program did not finish");
         self
     }
@@ -50,7 +56,12 @@ fn run(build: impl FnOnce(&mut Asm)) -> CpuState {
 #[test]
 fn immediate_arithmetic() {
     let c = run(|a| {
-        a.li(3, -5).addi(4, 3, 10).lis(5, 0x8000).addis(6, 5, 1).mulli(7, 3, 7).subfic(8, 3, 1);
+        a.li(3, -5)
+            .addi(4, 3, 10)
+            .lis(5, 0x8000)
+            .addis(6, 5, 1)
+            .mulli(7, 3, 7)
+            .subfic(8, 3, 1);
     });
     assert_eq!(c.gpr[3], -5i32 as u32);
     assert_eq!(c.gpr[4], 5);
@@ -102,7 +113,10 @@ fn overflow_and_record_forms() {
     });
     assert_eq!(c.cr_field(0), cr::LT);
     let c = run(|a| {
-        a.li32(3, 0x7FFF_FFFF).li(4, 2).mullwo(5, 3, 4).mullw_rc(6, 4, 4);
+        a.li32(3, 0x7FFF_FFFF)
+            .li(4, 2)
+            .mullwo(5, 3, 4)
+            .mullw_rc(6, 4, 4);
     });
     assert_ne!(c.xer & xer::OV, 0);
     assert_eq!(c.cr_field(0), cr::GT | cr::SO, "SO is copied into CR0");
@@ -134,10 +148,26 @@ fn multiply_divide() {
 fn logical_and_rotate() {
     let c = run(|a| {
         a.li32(3, 0x1234_5678).li32(4, 0xFF00_FF00);
-        a.and(5, 3, 4).andc(6, 3, 4).or(7, 3, 4).orc(8, 3, 4).xor(9, 3, 4).nor(10, 3, 4).nand(11, 3, 4).eqv(12, 3, 4);
-        a.rlwinm(13, 3, 8, 24, 31).rlwinm(14, 3, 0, 16, 15).mr(15, 4).rlwimi(15, 3, 16, 8, 15);
-        a.li(16, 12).rlwnm(17, 3, 16, 0, 31).extsb(18, 3).extsh(19, 4).cntlzw(20, 3);
-        a.andi_rc(21, 3, 0x00F0).andis_rc(22, 3, 0xF000).xoris(23, 3, 0xFFFF);
+        a.and(5, 3, 4)
+            .andc(6, 3, 4)
+            .or(7, 3, 4)
+            .orc(8, 3, 4)
+            .xor(9, 3, 4)
+            .nor(10, 3, 4)
+            .nand(11, 3, 4)
+            .eqv(12, 3, 4);
+        a.rlwinm(13, 3, 8, 24, 31)
+            .rlwinm(14, 3, 0, 16, 15)
+            .mr(15, 4)
+            .rlwimi(15, 3, 16, 8, 15);
+        a.li(16, 12)
+            .rlwnm(17, 3, 16, 0, 31)
+            .extsb(18, 3)
+            .extsh(19, 4)
+            .cntlzw(20, 3);
+        a.andi_rc(21, 3, 0x00F0)
+            .andis_rc(22, 3, 0xF000)
+            .xoris(23, 3, 0xFFFF);
     });
     let (x, y) = (0x1234_5678u32, 0xFF00_FF00u32);
     assert_eq!(c.gpr[5], x & y);
@@ -185,7 +215,10 @@ fn shifts() {
 fn compares_and_branches() {
     let c = run(|a| {
         a.li(3, -1).li(4, 1);
-        a.cmpw(0, 3, 4).cmplw(1, 3, 4).cmpwi(2, 3, -1).cmplwi(3, 4, 0);
+        a.cmpw(0, 3, 4)
+            .cmplw(1, 3, 4)
+            .cmpwi(2, 3, -1)
+            .cmplwi(3, 4, 0);
         // count down from 5 with a loop
         a.li(5, 5).li(6, 0);
         let top = a.label();
@@ -359,10 +392,18 @@ fn exceptions_set_srr_and_msr() {
     });
     m.cpu.msr |= msr::EE | msr::IP;
     let s = m.step().unwrap();
-    assert_eq!(s, Step::Exception(Exception::Program { reason: exception::PROGRAM_TRAP }));
+    assert_eq!(
+        s,
+        Step::Exception(Exception::Program {
+            reason: exception::PROGRAM_TRAP
+        })
+    );
     assert_eq!(m.cpu.pc, 0xFFF0_0700);
     assert_eq!(m.cpu.srr0, BASE);
-    assert_eq!(m.cpu.srr1 & exception::PROGRAM_TRAP, exception::PROGRAM_TRAP);
+    assert_eq!(
+        m.cpu.srr1 & exception::PROGRAM_TRAP,
+        exception::PROGRAM_TRAP
+    );
     assert_ne!(m.cpu.srr1 & msr::EE, 0);
     assert_eq!(m.cpu.msr & (msr::EE | msr::FP), 0);
     assert_ne!(m.cpu.msr & msr::IP, 0);
@@ -375,7 +416,12 @@ fn privileged_instruction_in_user_mode() {
     });
     m.cpu.msr |= msr::PR;
     let s = m.step().unwrap();
-    assert_eq!(s, Step::Exception(Exception::Program { reason: exception::PROGRAM_PRIVILEGED }));
+    assert_eq!(
+        s,
+        Step::Exception(Exception::Program {
+            reason: exception::PROGRAM_PRIVILEGED
+        })
+    );
 }
 
 #[test]
@@ -407,9 +453,17 @@ fn invalid_instruction_policies() {
     let mut m = machine(|a| {
         a.emit(0);
     });
-    assert_eq!(m.step(), Err(ExecError::InvalidInstruction { pc: BASE, word: 0 }));
+    assert_eq!(
+        m.step(),
+        Err(ExecError::InvalidInstruction { pc: BASE, word: 0 })
+    );
     m.interp.config.invalid_instruction = InvalidInstructionPolicy::ProgramException;
-    assert_eq!(m.step().unwrap(), Step::Exception(Exception::Program { reason: exception::PROGRAM_ILLEGAL }));
+    assert_eq!(
+        m.step().unwrap(),
+        Step::Exception(Exception::Program {
+            reason: exception::PROGRAM_ILLEGAL
+        })
+    );
 }
 
 #[test]
@@ -418,8 +472,14 @@ fn unimplemented_is_reported_not_skipped() {
         a.fres(1, 2);
     });
     let err = m.step().unwrap_err();
-    assert!(matches!(err, ExecError::Unimplemented { pc: BASE, .. }), "{err}");
-    assert_eq!(m.cpu.pc, BASE, "PC must not advance past an unimplemented instruction");
+    assert!(
+        matches!(err, ExecError::Unimplemented { pc: BASE, .. }),
+        "{err}"
+    );
+    assert_eq!(
+        m.cpu.pc, BASE,
+        "PC must not advance past an unimplemented instruction"
+    );
 }
 
 #[test]
@@ -436,7 +496,11 @@ fn bus_errors_are_reported() {
 #[test]
 fn bat_translation_and_dsi() {
     let mut m = machine(|a| {
-        a.lis(3, 0x8000).ori(3, 3, 0x8000).li(4, 77).stw(4, 3, 0).lwz(5, 3, 0);
+        a.lis(3, 0x8000)
+            .ori(3, 3, 0x8000)
+            .li(4, 77)
+            .stw(4, 3, 0)
+            .lwz(5, 3, 0);
         a.lis(6, 0xC000).stw(4, 6, 0); // read-only BAT -> DSI
     });
     m.cpu.dbat[0] = [0x8000_0000 | (0x7FF << 2) | 2, 2];
@@ -448,7 +512,16 @@ fn bat_translation_and_dsi() {
     assert_eq!(m.cpu.gpr[5], 77);
     assert_eq!(m.ram.read_u32(0x8000).unwrap(), 77);
     let s = m.step().unwrap();
-    assert!(matches!(s, Step::Exception(Exception::Dsi { dar: 0xC000_0000, .. })), "{s:?}");
+    assert!(
+        matches!(
+            s,
+            Step::Exception(Exception::Dsi {
+                dar: 0xC000_0000,
+                ..
+            })
+        ),
+        "{s:?}"
+    );
     assert_eq!(m.cpu.dsisr, mmu::DSISR_PROTECTION | mmu::DSISR_STORE);
     assert_eq!(m.cpu.pc, 0x300);
 }
@@ -460,7 +533,10 @@ fn alignment_exception_for_lmw() {
     });
     m.step().unwrap();
     let s = m.step().unwrap();
-    assert!(matches!(s, Step::Exception(Exception::Alignment { dar: 0x2001, .. })));
+    assert!(matches!(
+        s,
+        Step::Exception(Exception::Alignment { dar: 0x2001, .. })
+    ));
 }
 
 #[test]
@@ -486,7 +562,11 @@ fn floating_point_basic() {
     let mut m = machine(|a| {
         a.li32(3, 0x8000);
         a.lfd(1, 3, 0).lfd(2, 3, 8);
-        a.fadd(3, 1, 2).fsub(4, 1, 2).fmul(5, 1, 2).fdiv(6, 1, 2).fmadd(7, 1, 2, 2);
+        a.fadd(3, 1, 2)
+            .fsub(4, 1, 2)
+            .fmul(5, 1, 2)
+            .fdiv(6, 1, 2)
+            .fmadd(7, 1, 2, 2);
         a.fadds(8, 1, 2).fneg(9, 1).fabs(10, 9).fcmpu(2, 1, 2);
         a.fctiwz(11, 6).stfiwx(11, 3, 0); // overwrite at 0x8000 + r0? (rA|0)=0 -> use r3 below
         a.li(12, 16).stfiwx(11, 3, 12).lfs(13, 3, 20).stfs(1, 3, 24);
@@ -508,7 +588,11 @@ fn floating_point_basic() {
     assert_eq!(m.ram.read_u32(0x8010).unwrap(), 6);
     assert_eq!(f[13], [1.25, 1.25]);
     assert_eq!(m.ram.read_u32(0x8018).unwrap(), 3.0f32.to_bits());
-    assert_eq!((m.cpu.fpscr >> 12) & 0x1F, 0x04, "FPRF of last arithmetic result (+normal)");
+    assert_eq!(
+        (m.cpu.fpscr >> 12) & 0x1F,
+        0x04,
+        "FPRF of last arithmetic result (+normal)"
+    );
 }
 
 #[test]
@@ -517,7 +601,10 @@ fn paired_singles() {
         a.li32(3, 0x8000);
         a.psq_l(1, 3, 0, false, 0); // float pair
         a.psq_l(2, 3, 8, false, 1); // s16 pair, scale 1 -> /2
-        a.ps_add(3, 1, 2).ps_mul(4, 1, 2).ps_madd(5, 1, 2, 2).ps_sum0(6, 1, 2, 1);
+        a.ps_add(3, 1, 2)
+            .ps_mul(4, 1, 2)
+            .ps_madd(5, 1, 2, 2)
+            .ps_sum0(6, 1, 2, 1);
         a.ps_merge(1, 7, 1, 2).ps_neg(8, 1).ps_muls0(9, 1, 2);
         a.psq_st(3, 3, 16, false, 0);
         a.psq_st(2, 3, 24, true, 1); // store ps0 only, s16 scale 1 -> *2
@@ -549,7 +636,12 @@ fn paired_single_needs_hid2_pse() {
         a.ps_add(1, 2, 3);
     });
     m.cpu.hid2 = 0;
-    assert_eq!(m.step().unwrap(), Step::Exception(Exception::Program { reason: exception::PROGRAM_ILLEGAL }));
+    assert_eq!(
+        m.step().unwrap(),
+        Step::Exception(Exception::Program {
+            reason: exception::PROGRAM_ILLEGAL
+        })
+    );
 }
 
 #[test]

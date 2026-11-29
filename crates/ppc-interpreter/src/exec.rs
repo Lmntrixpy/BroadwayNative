@@ -2,7 +2,7 @@
 //! top-level dispatch to the memory and floating-point modules.
 
 use crate::exception::{PROGRAM_ILLEGAL, PROGRAM_PRIVILEGED, PROGRAM_TRAP};
-use crate::{divw, divwu, fp, mem, Ctx, ExecError, ExecResult, Exception, Flow, Trap};
+use crate::{divw, divwu, fp, mem, Ctx, Exception, ExecError, ExecResult, Flow, Trap};
 use bn_ppc_decoder::{rotate_mask, Category, Decoded, Instruction, Opcode};
 use bn_ppc_registers::{cr, msr, spr, xer};
 
@@ -46,7 +46,9 @@ impl Ctx<'_> {
     }
     pub fn privileged(&self) -> ExecResult<()> {
         if self.cpu.msr & msr::PR != 0 {
-            Err(Trap::Exception(Exception::Program { reason: PROGRAM_PRIVILEGED }))
+            Err(Trap::Exception(Exception::Program {
+                reason: PROGRAM_PRIVILEGED,
+            }))
         } else {
             Ok(())
         }
@@ -54,7 +56,9 @@ impl Ctx<'_> {
 }
 
 fn illegal() -> Trap {
-    Trap::Exception(Exception::Program { reason: PROGRAM_ILLEGAL })
+    Trap::Exception(Exception::Program {
+        reason: PROGRAM_ILLEGAL,
+    })
 }
 
 /// Executes one decoded instruction.
@@ -62,14 +66,19 @@ pub(crate) fn execute(c: &mut Ctx, d: Decoded) -> ExecResult {
     let i = d.inst;
     // Floating-point availability and paired-single enable checks.
     match d.op.category() {
-        Category::Float | Category::FloatLoadStore | Category::PairedSingle | Category::Quantized => {
+        Category::Float
+        | Category::FloatLoadStore
+        | Category::PairedSingle
+        | Category::Quantized => {
             if c.cpu.msr & msr::FP == 0 {
                 return Err(Trap::Exception(Exception::FpUnavailable));
             }
             if d.op.category() == Category::PairedSingle && c.cpu.hid2 & HID2_PSE == 0 {
                 return Err(illegal());
             }
-            if d.op.category() == Category::Quantized && (c.cpu.hid2 & HID2_PSE == 0 || c.cpu.hid2 & HID2_LSQE == 0) {
+            if d.op.category() == Category::Quantized
+                && (c.cpu.hid2 & HID2_PSE == 0 || c.cpu.hid2 & HID2_LSQE == 0)
+            {
                 return Err(illegal());
             }
         }
@@ -106,8 +115,8 @@ pub(crate) fn execute(c: &mut Ctx, d: Decoded) -> ExecResult {
         Mulli => c.set_r(i.rd(), (c.r(i.ra()) as i32).wrapping_mul(i.simm()) as u32),
 
         // ---------------- XO-form arithmetic ----------------
-        Add | Addc | Adde | Addze | Addme | Subf | Subfc | Subfe | Subfze | Subfme | Neg | Mullw | Mulhw | Mulhwu
-        | Divw | Divwu => arith(c, d.op, i),
+        Add | Addc | Adde | Addze | Addme | Subf | Subfc | Subfe | Subfze | Subfme | Neg
+        | Mullw | Mulhw | Mulhwu | Divw | Divwu => arith(c, d.op, i),
 
         // ---------------- logical ----------------
         Andi | Andis | Ori | Oris | Xori | Xoris => {
@@ -173,7 +182,8 @@ pub(crate) fn execute(c: &mut Ctx, d: Decoded) -> ExecResult {
             let s = c.r(i.rs());
             let n = i.sh();
             let v = ((s as i32) >> n) as u32;
-            c.cpu.set_xer_ca((s as i32) < 0 && n != 0 && (s & ((1u32 << n) - 1)) != 0);
+            c.cpu
+                .set_xer_ca((s as i32) < 0 && n != 0 && (s & ((1u32 << n) - 1)) != 0);
             c.set_r(i.ra(), v);
             if i.rc() {
                 c.record(v);
@@ -193,10 +203,18 @@ pub(crate) fn execute(c: &mut Ctx, d: Decoded) -> ExecResult {
         }
         Rlwinm | Rlwimi | Rlwnm => {
             let s = c.r(i.rs());
-            let n = if d.op == Rlwnm { c.r(i.rb()) & 31 } else { i.sh() };
+            let n = if d.op == Rlwnm {
+                c.r(i.rb()) & 31
+            } else {
+                i.sh()
+            };
             let m = rotate_mask(i.mb(), i.me());
             let rot = s.rotate_left(n);
-            let v = if d.op == Rlwimi { (rot & m) | (c.r(i.ra()) & !m) } else { rot & m };
+            let v = if d.op == Rlwimi {
+                (rot & m) | (c.r(i.ra()) & !m)
+            } else {
+                rot & m
+            };
             c.set_r(i.ra(), v);
             if i.rc() {
                 c.record(v);
@@ -231,7 +249,11 @@ pub(crate) fn execute(c: &mut Ctx, d: Decoded) -> ExecResult {
 
         // ---------------- branches ----------------
         B => {
-            let target = if i.aa() { i.li() as u32 } else { c.pc.wrapping_add(i.li() as u32) };
+            let target = if i.aa() {
+                i.li() as u32
+            } else {
+                c.pc.wrapping_add(i.li() as u32)
+            };
             if i.lk() {
                 c.cpu.lr = c.pc.wrapping_add(4);
             }
@@ -243,7 +265,11 @@ pub(crate) fn execute(c: &mut Ctx, d: Decoded) -> ExecResult {
                 c.cpu.lr = c.pc.wrapping_add(4);
             }
             if taken {
-                let target = if i.aa() { i.bd() as u32 } else { c.pc.wrapping_add(i.bd() as u32) };
+                let target = if i.aa() {
+                    i.bd() as u32
+                } else {
+                    c.pc.wrapping_add(i.bd() as u32)
+                };
                 return Ok(Flow::Jump(target));
             }
         }
@@ -318,7 +344,11 @@ pub(crate) fn execute(c: &mut Ctx, d: Decoded) -> ExecResult {
         }
         Tw | Twi => {
             let a = c.r(i.ra()) as i32;
-            let b = if d.op == Tw { c.r(i.rb()) as i32 } else { i.simm() };
+            let b = if d.op == Tw {
+                c.r(i.rb()) as i32
+            } else {
+                i.simm()
+            };
             let to = i.to();
             let trap = (to & 16 != 0 && a < b)
                 || (to & 8 != 0 && a > b)
@@ -326,7 +356,9 @@ pub(crate) fn execute(c: &mut Ctx, d: Decoded) -> ExecResult {
                 || (to & 2 != 0 && (a as u32) < (b as u32))
                 || (to & 1 != 0 && (a as u32) > (b as u32));
             if trap {
-                return Err(Trap::Exception(Exception::Program { reason: PROGRAM_TRAP }));
+                return Err(Trap::Exception(Exception::Program {
+                    reason: PROGRAM_TRAP,
+                }));
             }
         }
         Mfmsr => {
@@ -377,7 +409,10 @@ pub(crate) fn execute(c: &mut Ctx, d: Decoded) -> ExecResult {
             return Err(Trap::Error(ExecError::Unimplemented {
                 pc: c.pc,
                 word: c.word,
-                what: format!("{} not handled by the integer unit (internal dispatch error)", op.mnemonic()),
+                what: format!(
+                    "{} not handled by the integer unit (internal dispatch error)",
+                    op.mnemonic()
+                ),
             }))
         }
     }
@@ -408,7 +443,11 @@ fn arith(c: &mut Ctx, op: Opcode, i: Instruction) {
     let add3 = |x: u32, y: u32, z: u32| -> (u32, Option<bool>, bool) {
         let wide = x as u64 + y as u64 + z as u64;
         let sw = x as i32 as i64 + y as i32 as i64 + z as i64;
-        (wide as u32, Some(wide > u32::MAX as u64), sw != sw as i32 as i64)
+        (
+            wide as u32,
+            Some(wide > u32::MAX as u64),
+            sw != sw as i32 as i64,
+        )
     };
     let (v, ca, ov) = match op {
         Add => {
@@ -432,9 +471,17 @@ fn arith(c: &mut Ctx, op: Opcode, i: Instruction) {
             let p = a as i32 as i64 * b as i32 as i64;
             (p as u32, None, p != p as i32 as i64)
         }
-        Mulhw => (((a as i32 as i64 * b as i32 as i64) >> 32) as u32, None, false),
+        Mulhw => (
+            ((a as i32 as i64 * b as i32 as i64) >> 32) as u32,
+            None,
+            false,
+        ),
         Mulhwu => (((a as u64 * b as u64) >> 32) as u32, None, false),
-        Divw => (divw(a, b), None, b == 0 || (a == 0x8000_0000 && b == u32::MAX)),
+        Divw => (
+            divw(a, b),
+            None,
+            b == 0 || (a == 0x8000_0000 && b == u32::MAX),
+        ),
         _ => (divwu(a, b), None, b == 0),
     };
     c.set_r(i.rd(), v);
@@ -452,7 +499,8 @@ fn arith(c: &mut Ctx, op: Opcode, i: Instruction) {
 fn mfspr(c: &mut Ctx, i: Instruction) -> ExecResult<()> {
     let n = i.spr();
     // User-readable SPRs on the 750: XER, LR, CTR and the user PMU mirrors.
-    let user_ok = matches!(n, spr::XER | spr::LR | spr::CTR) || (spr::UMMCR0..=spr::UPMC4).contains(&n);
+    let user_ok =
+        matches!(n, spr::XER | spr::LR | spr::CTR) || (spr::UMMCR0..=spr::UPMC4).contains(&n);
     if !user_ok {
         c.privileged()?;
     }
@@ -489,9 +537,19 @@ fn mfspr(c: &mut Ctx, i: Instruction) -> ExecResult<()> {
         spr::MMCR1 | spr::UMMCR1 => cpu.mmcr[1],
         spr::IABR => cpu.iabr,
         spr::DABR => cpu.dabr,
-        spr::PMC1 | spr::PMC2 | spr::PMC3 | spr::PMC4 | spr::SIA | spr::UPMC1 | spr::UPMC2 | spr::UPMC3
-        | spr::UPMC4 | spr::USIA => {
-            return c.unimplemented(format!("performance monitor counter SPR {n} (counting not modelled)"))
+        spr::PMC1
+        | spr::PMC2
+        | spr::PMC3
+        | spr::PMC4
+        | spr::SIA
+        | spr::UPMC1
+        | spr::UPMC2
+        | spr::UPMC3
+        | spr::UPMC4
+        | spr::USIA => {
+            return c.unimplemented(format!(
+                "performance monitor counter SPR {n} (counting not modelled)"
+            ))
         }
         _ => return c.unimplemented(format!("mfspr of unknown SPR {n}")),
     };
@@ -552,7 +610,9 @@ fn mtspr(c: &mut Ctx, i: Instruction) -> ExecResult<()> {
         spr::DMA_U => cpu.dmau = v,
         spr::DMA_L => {
             if v & 2 != 0 {
-                return c.unimplemented("locked-cache DMA (DMA_L[T]); the locked L1 cache is not modelled");
+                return c.unimplemented(
+                    "locked-cache DMA (DMA_L[T]); the locked L1 cache is not modelled",
+                );
             }
             cpu.dmal = v;
         }

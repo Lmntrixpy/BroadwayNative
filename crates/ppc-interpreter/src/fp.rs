@@ -107,7 +107,11 @@ fn fprf_class(x: f64, single: bool) -> u32 {
     if x == 0.0 {
         return if neg { 0x12 } else { 0x02 };
     }
-    let denormal = if single { (x.abs() as f32) < f32::MIN_POSITIVE } else { x.abs() < f64::MIN_POSITIVE };
+    let denormal = if single {
+        (x.abs() as f32) < f32::MIN_POSITIVE
+    } else {
+        x.abs() < f64::MIN_POSITIVE
+    };
     match (neg, denormal) {
         (true, true) => 0x18,
         (true, false) => 0x08,
@@ -236,7 +240,11 @@ pub(crate) fn execute(c: &mut Ctx, op: Opcode, i: Instruction) -> ExecResult {
             return c.unimplemented("hardware reciprocal estimate tables are not implemented yet")
         }
         Fsel => {
-            let r = if !fa[0].is_nan() && fa[0] >= 0.0 { fc[0] } else { fb[0] };
+            let r = if !fa[0].is_nan() && fa[0] >= 0.0 {
+                fc[0]
+            } else {
+                fb[0]
+            };
             c.cpu.fpr[d][0] = r;
         }
         Frsp => {
@@ -308,7 +316,11 @@ pub(crate) fn execute(c: &mut Ctx, op: Opcode, i: Instruction) -> ExecResult {
         }
         PsMuls0 | PsMuls1 | PsMadds0 | PsMadds1 => {
             c.check_fp_env()?;
-            let k = if matches!(op, PsMuls0 | PsMadds0) { 0 } else { 1 };
+            let k = if matches!(op, PsMuls0 | PsMadds0) {
+                0
+            } else {
+                1
+            };
             let z = force_25bit(fc[k]);
             let lane = |j: usize| {
                 round_single(if matches!(op, PsMuls0 | PsMuls1) {
@@ -324,12 +336,22 @@ pub(crate) fn execute(c: &mut Ctx, op: Opcode, i: Instruction) -> ExecResult {
         PsSum0 | PsSum1 => {
             c.check_fp_env()?;
             let s = round_single(propagate(&[fa[0], fb[1]], fa[0] + fb[1]));
-            let r = if op == PsSum0 { [s, round_single(fc[1])] } else { [round_single(fc[0]), s] };
+            let r = if op == PsSum0 {
+                [s, round_single(fc[1])]
+            } else {
+                [round_single(fc[0]), s]
+            };
             c.cpu.fpr[d] = r;
             c.set_fprf(s, true);
         }
         PsSel => {
-            let sel = |k: usize| if !fa[k].is_nan() && fa[k] >= 0.0 { fc[k] } else { fb[k] };
+            let sel = |k: usize| {
+                if !fa[k].is_nan() && fa[k] >= 0.0 {
+                    fc[k]
+                } else {
+                    fb[k]
+                }
+            };
             c.cpu.fpr[d] = [sel(0), sel(1)];
         }
         PsNeg | PsMr | PsAbs | PsNabs => {
@@ -349,13 +371,20 @@ pub(crate) fn execute(c: &mut Ctx, op: Opcode, i: Instruction) -> ExecResult {
         PsMerge10 => c.cpu.fpr[d] = [fa[1], fb[0]],
         PsMerge11 => c.cpu.fpr[d] = [fa[1], fb[1]],
         PsCmpu0 | PsCmpo0 | PsCmpu1 | PsCmpo1 => {
-            let k = if matches!(op, PsCmpu0 | PsCmpo0) { 0 } else { 1 };
+            let k = if matches!(op, PsCmpu0 | PsCmpo0) {
+                0
+            } else {
+                1
+            };
             let fpcc = fcmp(fa[k], fb[k]);
             c.cpu.set_cr_field(i.crfd(), fpcc);
             c.cpu.fpscr = (c.cpu.fpscr & !(0xF << 12)) | (fpcc << 12);
         }
         _ => {
-            return c.unimplemented(format!("{} not handled by the FP unit (internal dispatch error)", op.mnemonic()))
+            return c.unimplemented(format!(
+                "{} not handled by the FP unit (internal dispatch error)",
+                op.mnemonic()
+            ))
         }
     }
     if op.has_rc() && i.rc() {
@@ -393,7 +422,10 @@ mod tests {
         let sb = f64::from_bits(0x7FF0_0000_0000_00BB);
         assert_eq!(propagate(&[qa, sb], 0.0).to_bits(), qa.to_bits());
         assert_eq!(propagate(&[1.0, sb], 0.0).to_bits(), 0x7FF8_0000_0000_00BB);
-        assert_eq!(propagate(&[1.0, 2.0], f64::INFINITY - f64::INFINITY).to_bits(), DEFAULT_QNAN);
+        assert_eq!(
+            propagate(&[1.0, 2.0], f64::INFINITY - f64::INFINITY).to_bits(),
+            DEFAULT_QNAN
+        );
     }
 
     #[test]

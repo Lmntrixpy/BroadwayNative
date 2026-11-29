@@ -34,7 +34,8 @@ pub mod msr {
     pub const RI: u32 = 1 << 1;
     pub const LE: u32 = 1 << 0;
     /// Bits that `mtmsr` / `rfi` may set on the 750CL.
-    pub const WRITABLE: u32 = POW | ILE | EE | PR | FP | ME | FE0 | SE | BE | FE1 | IP | IR | DR | PM | RI | LE;
+    pub const WRITABLE: u32 =
+        POW | ILE | EE | PR | FP | ME | FE0 | SE | BE | FE1 | IP | IR | DR | PM | RI | LE;
 }
 
 /// Fixed-point exception register bits.
@@ -146,7 +147,9 @@ pub mod spr {
             IABR => "iabr",
             DABR => "dabr",
             ICTC => "ictc",
-            912..=919 => ["gqr0", "gqr1", "gqr2", "gqr3", "gqr4", "gqr5", "gqr6", "gqr7"][(n - 912) as usize],
+            912..=919 => [
+                "gqr0", "gqr1", "gqr2", "gqr3", "gqr4", "gqr5", "gqr6", "gqr7",
+            ][(n - 912) as usize],
             _ => return None,
         })
     }
@@ -339,8 +342,16 @@ impl CpuState {
             cmp(&format!("r{i}"), self.gpr[i] as u64, other.gpr[i] as u64);
         }
         for i in 0..32 {
-            cmp(&format!("f{i}.ps0"), self.fpr[i][0].to_bits(), other.fpr[i][0].to_bits());
-            cmp(&format!("f{i}.ps1"), self.fpr[i][1].to_bits(), other.fpr[i][1].to_bits());
+            cmp(
+                &format!("f{i}.ps0"),
+                self.fpr[i][0].to_bits(),
+                other.fpr[i][0].to_bits(),
+            );
+            cmp(
+                &format!("f{i}.ps1"),
+                self.fpr[i][1].to_bits(),
+                other.fpr[i][1].to_bits(),
+            );
         }
         let scalars: [(&str, u32, u32); 31] = [
             ("pc", self.pc, other.pc),
@@ -393,8 +404,16 @@ impl CpuState {
         for i in 0..8 {
             for j in 0..2 {
                 let ul = ["u", "l"][j];
-                cmp(&format!("ibat{i}{ul}"), self.ibat[i][j] as u64, other.ibat[i][j] as u64);
-                cmp(&format!("dbat{i}{ul}"), self.dbat[i][j] as u64, other.dbat[i][j] as u64);
+                cmp(
+                    &format!("ibat{i}{ul}"),
+                    self.ibat[i][j] as u64,
+                    other.ibat[i][j] as u64,
+                );
+                cmp(
+                    &format!("dbat{i}{ul}"),
+                    self.dbat[i][j] as u64,
+                    other.dbat[i][j] as u64,
+                );
             }
         }
         out

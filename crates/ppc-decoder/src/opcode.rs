@@ -129,7 +129,19 @@ impl Opcode {
         use Opcode::*;
         matches!(
             self,
-            Add | Addc | Adde | Addze | Addme | Subf | Subfc | Subfe | Subfze | Subfme | Neg | Mullw | Divw | Divwu
+            Add | Addc
+                | Adde
+                | Addze
+                | Addme
+                | Subf
+                | Subfc
+                | Subfe
+                | Subfze
+                | Subfme
+                | Neg
+                | Mullw
+                | Divw
+                | Divwu
         )
     }
 
@@ -140,7 +152,8 @@ impl Opcode {
         match self {
             Andi | Andis | AddicRc | Stwcx => true, // always record
             Rlwinm | Rlwimi | Rlwnm => true,
-            Cmp | Cmpi | Cmpl | Cmpli | Addi | Addis | Addic | Subfic | Mulli | Ori | Oris | Xori | Xoris => false,
+            Cmp | Cmpi | Cmpl | Cmpli | Addi | Addis | Addic | Subfic | Mulli | Ori | Oris
+            | Xori | Xoris => false,
             Fcmpu | Fcmpo | Mcrfs => false,
             PsCmpu0 | PsCmpo0 | PsCmpu1 | PsCmpo1 => false,
             _ => matches!(self.category(), Integer | Float | PairedSingle),

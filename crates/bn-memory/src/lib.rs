@@ -91,7 +91,10 @@ impl fmt::Debug for FlatRam {
 
 impl FlatRam {
     pub fn new(base: u32, size: usize) -> Self {
-        Self { base, data: vec![0; size] }
+        Self {
+            base,
+            data: vec![0; size],
+        }
     }
 
     pub fn base(&self) -> u32 {
@@ -120,9 +123,17 @@ impl FlatRam {
     }
 
     fn offset(&self, addr: u32, size: usize, write: bool) -> BusResult<usize> {
-        let err = BusError { addr, size: size as u8, write, kind: BusErrorKind::Unmapped };
+        let err = BusError {
+            addr,
+            size: size as u8,
+            write,
+            kind: BusErrorKind::Unmapped,
+        };
         let off = addr.checked_sub(self.base).ok_or(err)? as usize;
-        if off.checked_add(size).is_some_and(|end| end <= self.data.len()) {
+        if off
+            .checked_add(size)
+            .is_some_and(|end| end <= self.data.len())
+        {
             Ok(off)
         } else {
             Err(err)
@@ -182,7 +193,10 @@ mod tests {
     #[test]
     fn out_of_range_is_an_error() {
         let mut ram = FlatRam::new(0x1000, 0x10);
-        assert_eq!(ram.read_u32(0x0FFF).unwrap_err().kind, BusErrorKind::Unmapped);
+        assert_eq!(
+            ram.read_u32(0x0FFF).unwrap_err().kind,
+            BusErrorKind::Unmapped
+        );
         assert!(ram.read_u32(0x100D).is_err());
         assert!(ram.read_u32(0x100C).is_ok());
         let e = ram.write_u8(0x2000, 1).unwrap_err();

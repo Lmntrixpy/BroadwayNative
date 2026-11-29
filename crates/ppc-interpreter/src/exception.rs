@@ -15,14 +15,24 @@ pub enum Exception {
     SystemReset,
     MachineCheck,
     /// Data storage interrupt: DAR and DSISR values.
-    Dsi { dar: u32, dsisr: u32 },
+    Dsi {
+        dar: u32,
+        dsisr: u32,
+    },
     /// Instruction storage interrupt: exception-specific SRR1 bits.
-    Isi { srr1: u32 },
+    Isi {
+        srr1: u32,
+    },
     External,
     /// Alignment interrupt: DAR and DSISR values.
-    Alignment { dar: u32, dsisr: u32 },
+    Alignment {
+        dar: u32,
+        dsisr: u32,
+    },
     /// Program interrupt with SRR1 reason bits (`PROGRAM_*`).
-    Program { reason: u32 },
+    Program {
+        reason: u32,
+    },
     FpUnavailable,
     Decrementer,
     SystemCall,
@@ -78,7 +88,11 @@ pub(crate) fn deliver(cpu: &mut CpuState, exc: Exception, pc: u32) {
     if cpu.msr & msr::ILE != 0 {
         new_msr |= msr::LE;
     }
-    let base = if cpu.msr & msr::IP != 0 { 0xFFF0_0000 } else { 0 };
+    let base = if cpu.msr & msr::IP != 0 {
+        0xFFF0_0000
+    } else {
+        0
+    };
     cpu.msr = new_msr;
     cpu.pc = base | exc.vector();
 }

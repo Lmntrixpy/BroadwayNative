@@ -38,7 +38,13 @@ fn oe_and_rc_bits() {
 
 #[test]
 fn invalid_encodings_are_errors() {
-    for w in [0x0000_0000u32, 0x7C63_07B4 /* extsw (64-bit) */, 0xFC00_002C /* fsqrt */, 0x4400_0000, 0xEC00_0000 /* op59 xo 0 */] {
+    for w in [
+        0x0000_0000u32,
+        0x7C63_07B4, /* extsw (64-bit) */
+        0xFC00_002C, /* fsqrt */
+        0x4400_0000,
+        0xEC00_0000, /* op59 xo 0 */
+    ] {
         assert!(decode(w).is_err(), "0x{w:08X} must be invalid");
     }
     assert!(disassemble(0, 0).contains("invalid"));

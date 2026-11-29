@@ -30,7 +30,11 @@ impl fmt::Display for DecodeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             DecodeError::InvalidEncoding { word } => {
-                write!(f, "invalid instruction encoding 0x{word:08X} (primary opcode {})", word >> 26)
+                write!(
+                    f,
+                    "invalid instruction encoding 0x{word:08X} (primary opcode {})",
+                    word >> 26
+                )
             }
         }
     }

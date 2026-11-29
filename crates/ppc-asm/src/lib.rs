@@ -70,19 +70,42 @@ const fn d_form(op: u32, rt: u32, ra: u32, imm: u32) -> u32 {
 }
 
 const fn x_form(op: u32, rt: u32, ra: u32, rb: u32, xo: u32, rc: bool) -> u32 {
-    (op << 26) | ((rt & 31) << 21) | ((ra & 31) << 16) | ((rb & 31) << 11) | ((xo & 0x3FF) << 1) | rc as u32
+    (op << 26)
+        | ((rt & 31) << 21)
+        | ((ra & 31) << 16)
+        | ((rb & 31) << 11)
+        | ((xo & 0x3FF) << 1)
+        | rc as u32
 }
 
 const fn xo_form(rt: u32, ra: u32, rb: u32, xo: u32, oe: bool, rc: bool) -> u32 {
-    (31 << 26) | ((rt & 31) << 21) | ((ra & 31) << 16) | ((rb & 31) << 11) | ((oe as u32) << 10) | ((xo & 0x1FF) << 1) | rc as u32
+    (31 << 26)
+        | ((rt & 31) << 21)
+        | ((ra & 31) << 16)
+        | ((rb & 31) << 11)
+        | ((oe as u32) << 10)
+        | ((xo & 0x1FF) << 1)
+        | rc as u32
 }
 
 const fn a_form(op: u32, frt: u32, fra: u32, frb: u32, frc: u32, xo: u32, rc: bool) -> u32 {
-    (op << 26) | ((frt & 31) << 21) | ((fra & 31) << 16) | ((frb & 31) << 11) | ((frc & 31) << 6) | ((xo & 31) << 1) | rc as u32
+    (op << 26)
+        | ((frt & 31) << 21)
+        | ((fra & 31) << 16)
+        | ((frb & 31) << 11)
+        | ((frc & 31) << 6)
+        | ((xo & 31) << 1)
+        | rc as u32
 }
 
 const fn m_form(op: u32, rs: u32, ra: u32, sh: u32, mb: u32, me: u32, rc: bool) -> u32 {
-    (op << 26) | ((rs & 31) << 21) | ((ra & 31) << 16) | ((sh & 31) << 11) | ((mb & 31) << 6) | ((me & 31) << 1) | rc as u32
+    (op << 26)
+        | ((rs & 31) << 21)
+        | ((ra & 31) << 16)
+        | ((sh & 31) << 11)
+        | ((mb & 31) << 6)
+        | ((me & 31) << 1)
+        | rc as u32
 }
 
 const fn spr_field(spr: u32) -> u32 {
@@ -170,7 +193,13 @@ macro_rules! x_fb {
 impl Asm {
     /// Creates an encoder whose first instruction is at guest address `base`.
     pub fn new(base: u32) -> Self {
-        Self { base, words: Vec::new(), labels: Vec::new(), fixups: Vec::new(), names: HashMap::new() }
+        Self {
+            base,
+            words: Vec::new(),
+            labels: Vec::new(),
+            fixups: Vec::new(),
+            names: HashMap::new(),
+        }
     }
 
     pub fn base(&self) -> u32 {
@@ -242,7 +271,11 @@ impl Asm {
 
     /// Resolves branches and returns big-endian bytes.
     pub fn finish_bytes(self) -> Result<Vec<u8>, AsmError> {
-        Ok(self.finish()?.iter().flat_map(|w| w.to_be_bytes()).collect())
+        Ok(self
+            .finish()?
+            .iter()
+            .flat_map(|w| w.to_be_bytes())
+            .collect())
     }
 
     // ------------------------------------------------------------------
@@ -559,11 +592,25 @@ impl Asm {
     }
     /// `psq_l frD, d(rA), W, I`.
     pub fn psq_l(&mut self, frd: u32, ra: u32, d: i32, w: bool, i: u32) -> &mut Self {
-        self.emit((56 << 26) | (frd << 21) | (ra << 16) | ((w as u32) << 15) | ((i & 7) << 12) | (d as u32 & 0xFFF))
+        self.emit(
+            (56 << 26)
+                | (frd << 21)
+                | (ra << 16)
+                | ((w as u32) << 15)
+                | ((i & 7) << 12)
+                | (d as u32 & 0xFFF),
+        )
     }
     /// `psq_st frS, d(rA), W, I`.
     pub fn psq_st(&mut self, frs: u32, ra: u32, d: i32, w: bool, i: u32) -> &mut Self {
-        self.emit((60 << 26) | (frs << 21) | (ra << 16) | ((w as u32) << 15) | ((i & 7) << 12) | (d as u32 & 0xFFF))
+        self.emit(
+            (60 << 26)
+                | (frs << 21)
+                | (ra << 16)
+                | ((w as u32) << 15)
+                | ((i & 7) << 12)
+                | (d as u32 & 0xFFF),
+        )
     }
 
     // ------------------------------------------------------------------
@@ -600,14 +647,34 @@ mod tests {
     #[test]
     fn encodes_reference_words() {
         let mut a = Asm::new(0);
-        a.li(3, 1).mflr(0).blr().stwu(1, 1, -16).add(3, 3, 3).mtlr(0).sync().isync();
-        a.mullwo(3, 3, 3).rlwinm(3, 4, 2, 0, 29).cmpwi(7, 3, -1).fadd(1, 0, 2);
+        a.li(3, 1)
+            .mflr(0)
+            .blr()
+            .stwu(1, 1, -16)
+            .add(3, 3, 3)
+            .mtlr(0)
+            .sync()
+            .isync();
+        a.mullwo(3, 3, 3)
+            .rlwinm(3, 4, 2, 0, 29)
+            .cmpwi(7, 3, -1)
+            .fadd(1, 0, 2);
         let w = a.finish().unwrap();
         assert_eq!(
             w,
             [
-                0x3860_0001, 0x7C08_02A6, 0x4E80_0020, 0x9421_FFF0, 0x7C63_1A14, 0x7C08_03A6, 0x7C00_04AC,
-                0x4C00_012C, 0x7C63_1DD6, 0x5483_103A, 0x2F83_FFFF, 0xFC20_102A
+                0x3860_0001,
+                0x7C08_02A6,
+                0x4E80_0020,
+                0x9421_FFF0,
+                0x7C63_1A14,
+                0x7C08_03A6,
+                0x7C00_04AC,
+                0x4C00_012C,
+                0x7C63_1DD6,
+                0x5483_103A,
+                0x2F83_FFFF,
+                0xFC20_102A
             ]
         );
     }

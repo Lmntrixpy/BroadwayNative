@@ -6,7 +6,7 @@
 //! implemented yet**; an access that misses every BAT returns
 //! [`TranslateError::PageTableUnimplemented`] instead of guessing.
 
-use crate::{ExecError, Exception, Trap};
+use crate::{Exception, ExecError, Trap};
 use bn_ppc_registers::{msr, CpuState};
 
 /// Kind of memory access being translated.
@@ -76,16 +76,29 @@ pub const ISI_PROTECTION: u32 = 1 << 27;
 /// Converts a translation failure into an exception or an emulator error.
 pub(crate) fn to_trap(e: TranslateError, pc: u32, word: u32, ea: u32) -> Trap {
     match e {
-        TranslateError::Protection { access: Access::Fetch } => Trap::Exception(Exception::Isi { srr1: ISI_PROTECTION }),
+        TranslateError::Protection {
+            access: Access::Fetch,
+        } => Trap::Exception(Exception::Isi {
+            srr1: ISI_PROTECTION,
+        }),
         TranslateError::Protection { access } => Trap::Exception(Exception::Dsi {
             dar: ea,
-            dsisr: DSISR_PROTECTION | if access == Access::Write { DSISR_STORE } else { 0 },
+            dsisr: DSISR_PROTECTION
+                | if access == Access::Write {
+                    DSISR_STORE
+                } else {
+                    0
+                },
         }),
-        TranslateError::PageTableUnimplemented { ea, access } => Trap::Error(ExecError::Unimplemented {
-            pc,
-            word,
-            what: format!("hashed page-table translation ({access:?} of EA 0x{ea:08X} missed all BATs)"),
-        }),
+        TranslateError::PageTableUnimplemented { ea, access } => {
+            Trap::Error(ExecError::Unimplemented {
+                pc,
+                word,
+                what: format!(
+                    "hashed page-table translation ({access:?} of EA 0x{ea:08X} missed all BATs)"
+                ),
+            })
+        }
     }
 }
 
@@ -116,9 +129,14 @@ mod tests {
         assert_eq!(translate(&c, 0xC000_0010, Access::Read), Ok(0x0C00_0010));
         assert_eq!(
             translate(&c, 0xC000_0010, Access::Write),
-            Err(TranslateError::Protection { access: Access::Write })
+            Err(TranslateError::Protection {
+                access: Access::Write
+            })
         );
-        assert!(matches!(translate(&c, 0xC002_0000, Access::Read), Err(TranslateError::PageTableUnimplemented { .. })));
+        assert!(matches!(
+            translate(&c, 0xC002_0000, Access::Read),
+            Err(TranslateError::PageTableUnimplemented { .. })
+        ));
         // Fetches use IBATs, which are empty here, but IR is off -> identity.
         assert_eq!(translate(&c, 0xC002_0000, Access::Fetch), Ok(0xC002_0000));
     }

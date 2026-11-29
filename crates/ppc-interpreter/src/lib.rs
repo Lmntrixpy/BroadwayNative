@@ -49,7 +49,9 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        Self { invalid_instruction: InvalidInstructionPolicy::Error }
+        Self {
+            invalid_instruction: InvalidInstructionPolicy::Error,
+        }
     }
 }
 
@@ -69,9 +71,9 @@ pub enum ExecError {
 impl ExecError {
     pub fn pc(&self) -> u32 {
         match self {
-            ExecError::Unimplemented { pc, .. } | ExecError::InvalidInstruction { pc, .. } | ExecError::Bus { pc, .. } => {
-                *pc
-            }
+            ExecError::Unimplemented { pc, .. }
+            | ExecError::InvalidInstruction { pc, .. }
+            | ExecError::Bus { pc, .. } => *pc,
         }
     }
 }
@@ -127,7 +129,11 @@ pub(crate) struct Ctx<'a> {
 
 impl Ctx<'_> {
     pub fn unimplemented<T>(&self, what: impl Into<String>) -> ExecResult<T> {
-        Err(Trap::Error(ExecError::Unimplemented { pc: self.pc, word: self.word, what: what.into() }))
+        Err(Trap::Error(ExecError::Unimplemented {
+            pc: self.pc,
+            word: self.word,
+            what: what.into(),
+        }))
     }
 }
 
@@ -161,7 +167,11 @@ impl Interpreter {
 
         let pc = cpu.pc;
         if cpu.msr & msr::LE != 0 {
-            return Err(ExecError::Unimplemented { pc, word: 0, what: "little-endian mode (MSR[LE])".into() });
+            return Err(ExecError::Unimplemented {
+                pc,
+                word: 0,
+                what: "little-endian mode (MSR[LE])".into(),
+            });
         }
 
         let word = match self.fetch(cpu, bus, pc) {
@@ -176,9 +186,13 @@ impl Interpreter {
         let decoded = match decode(word) {
             Ok(d) => d,
             Err(_) => match self.config.invalid_instruction {
-                InvalidInstructionPolicy::Error => return Err(ExecError::InvalidInstruction { pc, word }),
+                InvalidInstructionPolicy::Error => {
+                    return Err(ExecError::InvalidInstruction { pc, word })
+                }
                 InvalidInstructionPolicy::ProgramException => {
-                    let e = Exception::Program { reason: exception::PROGRAM_ILLEGAL };
+                    let e = Exception::Program {
+                        reason: exception::PROGRAM_ILLEGAL,
+                    };
                     exception::deliver(cpu, e, pc);
                     self.retired += 1;
                     return Ok(Step::Exception(e));
@@ -227,8 +241,10 @@ impl Interpreter {
     }
 
     fn fetch(&self, cpu: &mut CpuState, bus: &mut dyn Bus, pc: u32) -> ExecResult<u32> {
-        let phys = mmu::translate(cpu, pc, Access::Fetch).map_err(|e| mmu::to_trap(e, pc, 0, pc))?;
-        bus.read_u32(phys).map_err(|error| Trap::Error(ExecError::Bus { pc, error }))
+        let phys =
+            mmu::translate(cpu, pc, Access::Fetch).map_err(|e| mmu::to_trap(e, pc, 0, pc))?;
+        bus.read_u32(phys)
+            .map_err(|error| Trap::Error(ExecError::Bus { pc, error }))
     }
 }
 

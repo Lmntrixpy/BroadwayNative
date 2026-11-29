@@ -4,7 +4,7 @@
 use crate::exec::HID2_LCE;
 use crate::fp::{f32_bits_to_f64, f64_to_f32_bits_store};
 use crate::mmu::{self, Access};
-use crate::{Ctx, ExecError, ExecResult, Exception, Flow, Trap};
+use crate::{Ctx, Exception, ExecError, ExecResult, Flow, Trap};
 use bn_ppc_decoder::{Instruction, Opcode};
 use bn_ppc_registers::cr;
 
@@ -17,11 +17,17 @@ impl Ctx<'_> {
     }
     pub fn load8(&mut self, ea: u32) -> ExecResult<u32> {
         let p = self.translate(ea, Access::Read)?;
-        self.bus.read_u8(p).map(u32::from).map_err(|e| self.bus_err(e))
+        self.bus
+            .read_u8(p)
+            .map(u32::from)
+            .map_err(|e| self.bus_err(e))
     }
     pub fn load16(&mut self, ea: u32) -> ExecResult<u32> {
         let p = self.translate(ea, Access::Read)?;
-        self.bus.read_u16(p).map(u32::from).map_err(|e| self.bus_err(e))
+        self.bus
+            .read_u16(p)
+            .map(u32::from)
+            .map_err(|e| self.bus_err(e))
     }
     pub fn load32(&mut self, ea: u32) -> ExecResult<u32> {
         let p = self.translate(ea, Access::Read)?;
@@ -62,7 +68,10 @@ fn alignment_dsisr(i: Instruction) -> u32 {
 }
 
 fn alignment(i: Instruction, ea: u32) -> Trap {
-    Trap::Exception(Exception::Alignment { dar: ea, dsisr: alignment_dsisr(i) })
+    Trap::Exception(Exception::Alignment {
+        dar: ea,
+        dsisr: alignment_dsisr(i),
+    })
 }
 
 /// Quantization type of a GQR field.
@@ -111,7 +120,11 @@ fn quantize(t: u32, v: f64, scale: u32) -> u32 {
         6 => (-128.0, 127.0),
         _ => (-32768.0, 32767.0),
     };
-    let clamped = if scaled.is_nan() { 0.0 } else { scaled.clamp(lo, hi) };
+    let clamped = if scaled.is_nan() {
+        0.0
+    } else {
+        scaled.clamp(lo, hi)
+    };
     match t {
         4 | 5 => clamped as u32,
         _ => clamped as i32 as u32,
@@ -127,19 +140,25 @@ pub(crate) fn execute(c: &mut Ctx, op: Opcode, i: Instruction) -> ExecResult {
 
     // (ea, update rA afterwards)
     let (ea, update) = match op {
-        Lbz | Lhz | Lha | Lwz | Stb | Sth | Stw | Lfs | Lfd | Stfs | Stfd | Lmw | Stmw => (d_ea(c), false),
-        Lbzu | Lhzu | Lhau | Lwzu | Stbu | Sthu | Stwu | Lfsu | Lfdu | Stfsu | Stfdu => (du_ea(c), true),
-        Lbzx | Lhzx | Lhax | Lwzx | Stbx | Sthx | Stwx | Lhbrx | Lwbrx | Sthbrx | Stwbrx | Lfsx | Lfdx | Stfsx | Stfdx
-        | Stfiwx | Lwarx | Stwcx | Lswx | Stswx | Dcbf | Dcbi | Dcbst | Dcbt | Dcbtst | Dcbz | DcbzL | Icbi | PsqLx
-        | PsqStx | Eciwx | Ecowx => (x_ea(c), false),
-        Lbzux | Lhzux | Lhaux | Lwzux | Stbux | Sthux | Stwux | Lfsux | Lfdux | Stfsux | Stfdux | PsqLux | PsqStux => {
-            (xu_ea(c), true)
+        Lbz | Lhz | Lha | Lwz | Stb | Sth | Stw | Lfs | Lfd | Stfs | Stfd | Lmw | Stmw => {
+            (d_ea(c), false)
         }
+        Lbzu | Lhzu | Lhau | Lwzu | Stbu | Sthu | Stwu | Lfsu | Lfdu | Stfsu | Stfdu => {
+            (du_ea(c), true)
+        }
+        Lbzx | Lhzx | Lhax | Lwzx | Stbx | Sthx | Stwx | Lhbrx | Lwbrx | Sthbrx | Stwbrx | Lfsx
+        | Lfdx | Stfsx | Stfdx | Stfiwx | Lwarx | Stwcx | Lswx | Stswx | Dcbf | Dcbi | Dcbst
+        | Dcbt | Dcbtst | Dcbz | DcbzL | Icbi | PsqLx | PsqStx | Eciwx | Ecowx => (x_ea(c), false),
+        Lbzux | Lhzux | Lhaux | Lwzux | Stbux | Sthux | Stwux | Lfsux | Lfdux | Stfsux | Stfdux
+        | PsqLux | PsqStux => (xu_ea(c), true),
         PsqL | PsqSt => (c.ra0(i).wrapping_add(i.psq_d() as u32), false),
         PsqLu | PsqStu => (c.r(i.ra()).wrapping_add(i.psq_d() as u32), true),
         Lswi | Stswi => (c.ra0(i), false),
         _ => {
-            return c.unimplemented(format!("{} not handled by the load/store unit (internal dispatch error)", op.mnemonic()))
+            return c.unimplemented(format!(
+                "{} not handled by the load/store unit (internal dispatch error)",
+                op.mnemonic()
+            ))
         }
     };
 
@@ -260,7 +279,9 @@ pub(crate) fn execute(c: &mut Ctx, op: Opcode, i: Instruction) -> ExecResult {
                 c.cpu.set_cr_field(0, so);
             }
         }
-        Eciwx | Ecowx => return c.unimplemented("external control (eciwx/ecowx, EAR) is not modelled"),
+        Eciwx | Ecowx => {
+            return c.unimplemented("external control (eciwx/ecowx, EAR) is not modelled")
+        }
         // ---------------- floating point ----------------
         Lfs | Lfsu | Lfsx | Lfsux => {
             let v = f32_bits_to_f64(c.load32(ea)?);
@@ -278,7 +299,11 @@ pub(crate) fn execute(c: &mut Ctx, op: Opcode, i: Instruction) -> ExecResult {
         Stfiwx => c.store32(ea, c.cpu.fpr[i.rs()][0].to_bits() as u32)?,
         // ---------------- quantized ----------------
         PsqL | PsqLu | PsqLx | PsqLux => {
-            let (w, q) = if matches!(op, PsqL | PsqLu) { (i.psq_w(), i.psq_i()) } else { (i.psqx_w(), i.psqx_i()) };
+            let (w, q) = if matches!(op, PsqL | PsqLu) {
+                (i.psq_w(), i.psq_i())
+            } else {
+                (i.psqx_w(), i.psqx_i())
+            };
             let gqr = c.cpu.gqr[q];
             let t = quant_type(c, (gqr >> 16) & 7)?;
             let scale = (gqr >> 24) & 0x3F;
@@ -289,11 +314,19 @@ pub(crate) fn execute(c: &mut Ctx, op: Opcode, i: Instruction) -> ExecResult {
                 _ => c.load32(a),
             };
             let p0 = dequantize(t, read(c, ea)?, scale);
-            let p1 = if w { 1.0 } else { dequantize(t, read(c, ea.wrapping_add(size))?, scale) };
+            let p1 = if w {
+                1.0
+            } else {
+                dequantize(t, read(c, ea.wrapping_add(size))?, scale)
+            };
             c.cpu.fpr[i.rd()] = [p0, p1];
         }
         PsqSt | PsqStu | PsqStx | PsqStux => {
-            let (w, q) = if matches!(op, PsqSt | PsqStu) { (i.psq_w(), i.psq_i()) } else { (i.psqx_w(), i.psqx_i()) };
+            let (w, q) = if matches!(op, PsqSt | PsqStu) {
+                (i.psq_w(), i.psq_i())
+            } else {
+                (i.psqx_w(), i.psqx_i())
+            };
             let gqr = c.cpu.gqr[q];
             let t = quant_type(c, gqr & 7)?;
             let scale = (gqr >> 8) & 0x3F;
@@ -320,7 +353,9 @@ pub(crate) fn execute(c: &mut Ctx, op: Opcode, i: Instruction) -> ExecResult {
         }
         DcbzL => {
             if c.cpu.hid2 & HID2_LCE == 0 {
-                return Err(Trap::Exception(Exception::Program { reason: crate::exception::PROGRAM_ILLEGAL }));
+                return Err(Trap::Exception(Exception::Program {
+                    reason: crate::exception::PROGRAM_ILLEGAL,
+                }));
             }
             return c.unimplemented("dcbz_l: the locked L1 data cache is not modelled");
         }
