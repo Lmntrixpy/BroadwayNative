@@ -1,0 +1,13 @@
+[package]
+name = "bn-aot-container"
+description = "BroadwayNative: WAC (BroadwayNative AOT Container) artifact format"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+sha2.workspace = true
+
+[lints]
+workspace = true

@@ -5,7 +5,10 @@ use aes::Aes128;
 
 /// Decrypts `data` (a multiple of 16 bytes) in place.
 pub fn cbc_decrypt(key: &[u8; 16], iv: &[u8; 16], data: &mut [u8]) {
-    assert!(data.len().is_multiple_of(16), "CBC data must be block aligned");
+    assert!(
+        data.len().is_multiple_of(16),
+        "CBC data must be block aligned"
+    );
     let cipher = Aes128::new_from_slice(key).expect("16-byte key");
     let mut prev = *iv;
     for chunk in data.chunks_exact_mut(16) {
@@ -22,7 +25,10 @@ pub fn cbc_decrypt(key: &[u8; 16], iv: &[u8; 16], data: &mut [u8]) {
 
 /// Encrypts `data` (a multiple of 16 bytes) in place.
 pub fn cbc_encrypt(key: &[u8; 16], iv: &[u8; 16], data: &mut [u8]) {
-    assert!(data.len().is_multiple_of(16), "CBC data must be block aligned");
+    assert!(
+        data.len().is_multiple_of(16),
+        "CBC data must be block aligned"
+    );
     let cipher = Aes128::new_from_slice(key).expect("16-byte key");
     let mut prev = *iv;
     for chunk in data.chunks_exact_mut(16) {

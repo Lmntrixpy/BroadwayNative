@@ -31,6 +31,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "bn-aot-container"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+]
+
+[[package]]
 name = "bn-aot-dispatcher"
 version = "0.1.0"
 dependencies = [
