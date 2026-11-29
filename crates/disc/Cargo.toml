@@ -7,6 +7,10 @@ license.workspace = true
 publish = false
 
 [dependencies]
+aes.workspace = true
+sha2.workspace = true
+bn-common.workspace = true
+bn-loaders.workspace = true
 
 [lints]
 workspace = true
