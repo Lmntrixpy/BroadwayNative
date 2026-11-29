@@ -6,6 +6,7 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+bn-common.workspace = true
 bn-memory.workspace = true
 bn-ppc-registers.workspace = true
 bn-ppc-interpreter.workspace = true

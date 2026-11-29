@@ -59,6 +59,21 @@ impl fmt::Display for NotImplemented {
 
 impl std::error::Error for NotImplemented {}
 
+/// 64-bit FNV-1a fingerprint of guest code as `(address, word)` pairs.
+///
+/// Used to check at runtime that the guest code an AOT region was compiled
+/// from is the code actually present in memory.
+pub fn code_fingerprint(words: impl IntoIterator<Item = (u32, u32)>) -> u64 {
+    let mut h: u64 = 0xCBF2_9CE4_8422_2325;
+    for (addr, word) in words {
+        for b in addr.to_be_bytes().into_iter().chain(word.to_be_bytes()) {
+            h ^= b as u64;
+            h = h.wrapping_mul(0x0000_0100_0000_01B3);
+        }
+    }
+    h
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,6 +86,14 @@ mod tests {
         assert_eq!(read_be_u32(&b, 2), None);
         assert_eq!(read_be_u16(&b, 3), Some(0x789A));
         assert_eq!(read_be_u32(&b, usize::MAX), None);
+    }
+
+    #[test]
+    fn fingerprint_depends_on_address_and_content() {
+        let a = code_fingerprint([(0x100, 1), (0x104, 2)]);
+        assert_ne!(a, code_fingerprint([(0x100, 1), (0x104, 3)]));
+        assert_ne!(a, code_fingerprint([(0x200, 1), (0x204, 2)]));
+        assert_eq!(a, code_fingerprint([(0x100, 1), (0x104, 2)]));
     }
 
     #[test]

@@ -9,6 +9,10 @@ publish = false
 bn-ppc-asm.workspace = true
 bn-ppc-registers.workspace = true
 bn-memory.workspace = true
+bn-ppc-ir.workspace = true
+bn-ppc-interpreter.workspace = true
+bn-aot-dispatcher.workspace = true
+bn-common.workspace = true
 
 [lints]
 workspace = true

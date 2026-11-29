@@ -6,10 +6,20 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+bn-common.workspace = true
+bn-ppc-optimizer.workspace = true
+bn-aarch64-codegen.workspace = true
 bn-ppc-decoder.workspace = true
 bn-ppc-ir.workspace = true
 bn-ppc-analysis.workspace = true
 bn-ppc-registers.workspace = true
+
+[dev-dependencies]
+bn-test-framework.workspace = true
+bn-ppc-asm.workspace = true
+bn-ppc-interpreter.workspace = true
+bn-aot-dispatcher.workspace = true
+bn-memory.workspace = true
 
 [lints]
 workspace = true
