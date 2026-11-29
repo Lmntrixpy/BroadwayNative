@@ -1,0 +1,11 @@
+[package]
+name = "bn-package-manager"
+description = "BroadwayNative: IPA packaging and code signing integration"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

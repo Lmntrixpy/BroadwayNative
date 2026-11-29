@@ -1,0 +1,11 @@
+[package]
+name = "bn-macho-writer"
+description = "BroadwayNative: Mach-O object emission (currently Apple's assembler is used instead, see docs/AOT.md)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

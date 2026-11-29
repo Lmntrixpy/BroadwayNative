@@ -1,0 +1,15 @@
+[package]
+name = "bn-ppc-recompiler"
+description = "BroadwayNative: PowerPC to IR lifter"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bn-ppc-decoder.workspace = true
+bn-ppc-ir.workspace = true
+bn-ppc-analysis.workspace = true
+bn-ppc-registers.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+[package]
+name = "bn-hollywood"
+description = "BroadwayNative: Hollywood chipset (memory controller, interrupts, DMA, video interface)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

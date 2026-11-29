@@ -1,0 +1,18 @@
+[package]
+name = "bn-inspect"
+description = "BroadwayNative: inspection helpers (disassembly, IR dumps, executable info)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bn-ppc-decoder.workspace = true
+bn-ppc-ir.workspace = true
+bn-ppc-analysis.workspace = true
+bn-ppc-recompiler.workspace = true
+bn-ppc-optimizer.workspace = true
+bn-aarch64-codegen.workspace = true
+bn-loaders.workspace = true
+
+[lints]
+workspace = true

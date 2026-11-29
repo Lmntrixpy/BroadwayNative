@@ -1,0 +1,11 @@
+[package]
+name = "bn-disc"
+description = "BroadwayNative: Wii disc images (ISO, WBFS), partitions and FST"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

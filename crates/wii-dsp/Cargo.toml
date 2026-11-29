@@ -1,0 +1,11 @@
+[package]
+name = "bn-wii-dsp"
+description = "BroadwayNative: audio DSP emulation"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,14 @@
+[package]
+name = "bn-test-framework"
+description = "BroadwayNative: shared testing utilities"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bn-ppc-asm.workspace = true
+bn-ppc-registers.workspace = true
+bn-memory.workspace = true
+
+[lints]
+workspace = true

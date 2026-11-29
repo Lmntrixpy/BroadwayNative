@@ -1,0 +1,12 @@
+[package]
+name = "bn-memory"
+description = "BroadwayNative: physical bus abstraction"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bn-common.workspace = true
+
+[lints]
+workspace = true

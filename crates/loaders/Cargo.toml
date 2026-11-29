@@ -1,0 +1,12 @@
+[package]
+name = "bn-loaders"
+description = "BroadwayNative: DOL/REL/ELF executable loaders"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bn-common.workspace = true
+
+[lints]
+workspace = true

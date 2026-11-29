@@ -1,0 +1,11 @@
+[package]
+name = "bn-starlet"
+description = "BroadwayNative: Starlet ARM926EJ-S interpreter"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

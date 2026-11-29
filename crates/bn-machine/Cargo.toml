@@ -1,0 +1,11 @@
+[package]
+name = "bn-machine"
+description = "BroadwayNative: Wii machine composition (CPU + Hollywood + Starlet wiring)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

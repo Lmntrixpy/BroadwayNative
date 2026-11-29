@@ -1,0 +1,11 @@
+[package]
+name = "bn-ppc-ir"
+description = "BroadwayNative: SSA intermediate representation"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

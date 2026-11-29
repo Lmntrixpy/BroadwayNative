@@ -1,0 +1,12 @@
+[package]
+name = "bn-ppc-optimizer"
+description = "BroadwayNative: IR optimization passes"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bn-ppc-ir.workspace = true
+
+[lints]
+workspace = true

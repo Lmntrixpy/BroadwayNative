@@ -1,0 +1,11 @@
+[package]
+name = "bn-ios-services"
+description = "BroadwayNative: Wii IOS resource managers (ES, FS, DI, USB, network)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

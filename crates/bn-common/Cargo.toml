@@ -1,0 +1,11 @@
+[package]
+name = "bn-common"
+description = "BroadwayNative: shared utilities and error types"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

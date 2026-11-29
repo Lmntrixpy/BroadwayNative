@@ -1,0 +1,45 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/*",
+    "tools/bn-build",
+    "tools/bn-inspect",
+    "tests/aot",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+# License intentionally not set: the project owner has not chosen a license yet.
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[workspace.dependencies]
+bn-common = { path = "crates/bn-common" }
+bn-memory = { path = "crates/bn-memory" }
+bn-ppc-registers = { path = "crates/ppc-registers" }
+bn-ppc-decoder = { path = "crates/ppc-decoder" }
+bn-ppc-asm = { path = "crates/ppc-asm" }
+bn-ppc-interpreter = { path = "crates/ppc-interpreter" }
+bn-ppc-ir = { path = "crates/ppc-ir" }
+bn-ppc-analysis = { path = "crates/ppc-analysis" }
+bn-ppc-optimizer = { path = "crates/ppc-optimizer" }
+bn-ppc-recompiler = { path = "crates/ppc-recompiler" }
+bn-aarch64-codegen = { path = "crates/aarch64-codegen" }
+bn-aot-runtime = { path = "crates/aot-runtime" }
+bn-aot-dispatcher = { path = "crates/aot-dispatcher" }
+bn-loaders = { path = "crates/loaders" }
+bn-test-framework = { path = "crates/test-framework" }
+bn-inspect = { path = "tools/bn-inspect" }
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+debug = 1

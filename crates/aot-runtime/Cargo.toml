@@ -1,0 +1,14 @@
+[package]
+name = "bn-aot-runtime"
+description = "BroadwayNative: runtime helpers for AOT code"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bn-memory.workspace = true
+bn-ppc-registers.workspace = true
+bn-ppc-interpreter.workspace = true
+
+[lints]
+workspace = true

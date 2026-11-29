@@ -1,0 +1,29 @@
+# BroadwayNative build configuration (example).
+# Copy to `wiinative.toml` in the repository root and adjust the paths.
+# All referenced files must be legally obtained by you; none are distributed
+# with BroadwayNative.
+#
+# STATUS: the `bn build` pipeline that consumes this file is planned for
+# milestone M5 and is not implemented yet.
+
+[build]
+target = "aarch64-apple-ios"
+optimization = 2
+include_system_menu = true
+include_shared_modules = true
+interpreter_fallback = true
+
+[system]
+nand_path = "nand/"
+system_menu_version = "4.3"
+region = "EUR"
+
+[compiler]
+backend = "aarch64"
+mode = "hybrid-aot"
+jit = false          # must stay false; JIT is not supported by design
+
+[[games]]
+name = "Example Game"
+path = "games/example.iso"
+enabled = true

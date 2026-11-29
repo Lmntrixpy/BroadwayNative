@@ -1,0 +1,15 @@
+[package]
+name = "bn-aot-dispatcher"
+description = "BroadwayNative: native/interpreter dispatcher"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bn-memory.workspace = true
+bn-ppc-registers.workspace = true
+bn-ppc-interpreter.workspace = true
+bn-aot-runtime.workspace = true
+
+[lints]
+workspace = true

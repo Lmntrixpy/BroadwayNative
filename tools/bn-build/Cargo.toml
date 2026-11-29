@@ -1,0 +1,17 @@
+[package]
+name = "bn-build"
+description = "BroadwayNative: the `bn` command-line tool"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "bn"
+path = "src/main.rs"
+
+[dependencies]
+bn-common.workspace = true
+bn-inspect.workspace = true
+
+[lints]
+workspace = true

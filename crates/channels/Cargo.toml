@@ -1,0 +1,11 @@
+[package]
+name = "bn-channels"
+description = "BroadwayNative: Wii channels and System Menu integration"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+[package]
+name = "bn-build-manager"
+description = "BroadwayNative: multi-game AOT build orchestration (wiinative.toml)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,27 @@
+[package]
+name = "bn-aot-tests"
+description = "BroadwayNative: native AOT vs. interpreter differential tests"
+version.workspace = true
+edition.workspace = true
+publish = false
+build = "build.rs"
+
+[dependencies]
+bn-memory.workspace = true
+bn-ppc-registers.workspace = true
+bn-ppc-interpreter.workspace = true
+bn-aot-runtime.workspace = true
+bn-aot-dispatcher.workspace = true
+bn-test-framework.workspace = true
+
+[build-dependencies]
+bn-ppc-analysis.workspace = true
+bn-ppc-recompiler.workspace = true
+bn-ppc-optimizer.workspace = true
+bn-ppc-ir.workspace = true
+bn-aarch64-codegen.workspace = true
+bn-test-framework.workspace = true
+bn-memory.workspace = true
+
+[lints]
+workspace = true

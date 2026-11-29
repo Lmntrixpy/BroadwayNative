@@ -1,0 +1,13 @@
+[package]
+name = "bn-aarch64-codegen"
+description = "BroadwayNative: AArch64 code generator"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bn-ppc-ir.workspace = true
+bn-ppc-registers.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,21 @@
+/target
+**/*.rs.bk
+.DS_Store
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcworkspace/xcuserdata/
+# User-provided Nintendo data must never be committed
+*.iso
+*.wbfs
+*.rvz
+*.wad
+*.dol
+*.rel
+*.elf
+*.bin
+nand/
+keys.bin
+otp.bin
+/wiinative.toml
+/build-output/

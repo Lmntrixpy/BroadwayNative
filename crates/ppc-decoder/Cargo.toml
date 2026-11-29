@@ -1,0 +1,11 @@
+[package]
+name = "bn-ppc-decoder"
+description = "BroadwayNative: PowerPC 750CL instruction decoder and disassembler"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+[package]
+name = "bn-wii-gpu"
+description = "BroadwayNative: GX command processor and graphics abstraction (Metal backend lives in the app)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

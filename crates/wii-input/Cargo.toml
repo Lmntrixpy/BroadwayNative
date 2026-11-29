@@ -1,0 +1,11 @@
+[package]
+name = "bn-wii-input"
+description = "BroadwayNative: Wii Remote / controller input model"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

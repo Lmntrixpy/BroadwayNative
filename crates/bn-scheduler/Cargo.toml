@@ -1,0 +1,11 @@
+[package]
+name = "bn-scheduler"
+description = "BroadwayNative: cycle-accurate event scheduler and timebase"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true
