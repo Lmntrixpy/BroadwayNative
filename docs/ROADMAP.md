@@ -51,14 +51,24 @@ empty placeholder that says so).
 - [ ] FP/paired-single lifting, OE forms, `lmw`/`stmw` in AOT code
 - [ ] Inline RAM fast path, direct region-to-region linking
 
-## M5: AOT build system: **partial**
-- [x] `bn` CLI skeleton with working `disasm`, `inspect` (DOL),
-      `compile-ppc`, `compile-dol`, `test`
-- [x] DOL loader
-- [ ] `wiinative.toml` parsing
-- [ ] Disc images (ISO/WBFS), partitions, FST; REL and ELF loaders
-- [ ] WAC artifact container, multi-game builds, deduplication
-- [ ] `bn build`, `compile-game`, `compile-system` (currently return errors)
+## M5: AOT build system: **done up to the link stage**
+- [x] CLI: `disasm`, `inspect` (disc/DOL/ELF/REL), `compile-ppc`,
+      `compile-dol`, `compile-game`, `build`, `make-demo-disc`, `test`
+- [x] `wiinative.toml` parsing with strict validation
+- [x] Disc analysis: ISO, WBFS, partitions, ticket/title-key decryption with
+      the user's common key, FST, DOL and REL extraction
+- [x] DOL, REL (parse + relocation) and ELF loaders
+- [x] WAC artifact container (versioned, integrity-checked, validated)
+- [x] Multi-game build: per-module compilation, assembly per Apple target,
+      deduplication, persistent artifact cache, interpreter-fallback records
+- [x] Link stage: one static library + generated `MODULES` entry table
+      (the same generator feeds the native tests)
+- [ ] Real-disc verification (so far tested with synthetic images built
+      from the documented layout; please test with your own dumps)
+- [ ] H0-H3 hash verification, RVZ/WIA support
+- [ ] AOT for RELs at predicted load addresses
+- [ ] System Menu / NAND titles (`compile-system`, needs M7)
+- [ ] App build, signing and IPA packaging (needs M9/M10)
 
 ## M6: Wii hardware: planned
 MEM1/MEM2, Hollywood, interrupts, DMA, Starlet ARM interpreter, DSP, GX.

@@ -63,8 +63,10 @@ name = "bn-aot-tests"
 version = "0.1.0"
 dependencies = [
  "bn-aarch64-codegen",
+ "bn-aot-container",
  "bn-aot-dispatcher",
  "bn-aot-runtime",
+ "bn-build-manager",
  "bn-memory",
  "bn-ppc-analysis",
  "bn-ppc-interpreter",
@@ -79,17 +81,29 @@ dependencies = [
 name = "bn-build"
 version = "0.1.0"
 dependencies = [
+ "bn-build-manager",
  "bn-common",
+ "bn-disc",
  "bn-inspect",
  "bn-loaders",
  "bn-ppc-optimizer",
  "bn-ppc-recompiler",
+ "bn-test-framework",
 ]
 
 [[package]]
 name = "bn-build-manager"
 version = "0.1.0"
 dependencies = [
+ "bn-aarch64-codegen",
+ "bn-aot-container",
+ "bn-disc",
+ "bn-loaders",
+ "bn-ppc-analysis",
+ "bn-ppc-optimizer",
+ "bn-ppc-recompiler",
+ "bn-ppc-registers",
+ "bn-test-framework",
  "serde",
  "toml",
 ]

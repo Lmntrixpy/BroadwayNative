@@ -38,6 +38,22 @@ impl Target {
             Target::MacOs => "aarch64-apple-darwin",
         }
     }
+    /// SDK name for `xcrun --sdk`.
+    pub fn sdk(self) -> &'static str {
+        match self {
+            Target::Ios => "iphoneos",
+            Target::IosSimulator => "iphonesimulator",
+            Target::MacOs => "macosx",
+        }
+    }
+    pub fn from_triple(s: &str) -> Option<Self> {
+        Some(match s {
+            "aarch64-apple-ios" => Target::Ios,
+            "aarch64-apple-ios-sim" => Target::IosSimulator,
+            "aarch64-apple-darwin" => Target::MacOs,
+            _ => return None,
+        })
+    }
     /// Target triple for Apple's clang.
     pub fn clang_target(self) -> &'static str {
         match self {

@@ -28,12 +28,38 @@ cargo run -p bn-build -- help
 
 | Command | Status |
 |---------|--------|
-| `bn disasm <file> --base <addr>` | works (raw big-endian PowerPC binary) |
-| `bn inspect <file.dol>` | works for DOL executables; disc images not yet |
-| `bn compile-ppc <file> --base <addr> --entry <addr> [-o out.s] [--emit-ir]` | works: raw binary → AArch64 assembly |
-| `bn compile-dol <file.dol> [-o out.s] [--max-regions N]` | works: DOL entry point + reachable `bl` targets → AArch64 assembly |
-| `bn test` | works: runs `cargo test --workspace` |
-| `bn build`, `bn compile-game`, `bn compile-system`, `bn package`, `bn sign` | **not implemented** (M5/M10); they exit with an error |
+| `bn disasm <file> --base <addr>` / `bn disasm <file.dol>` | works |
+| `bn inspect <file> [--common-key k]` | works for Wii ISO/WBFS, DOL, ELF, REL |
+| `bn compile-ppc <file> --base <addr> [--entry <addr>]... [-o out.s] [--emit-ir]` | works |
+| `bn compile-dol <file.dol> [-o out.s] [--max-regions N] [--emit-ir]` | works |
+| `bn build [--config wiinative.toml] [--artifacts-only]` | works up to `libbn_aot.a` + `bn_aot_table.rs`; IPA build/signing not implemented (reported, exit code 2 unless `--artifacts-only`) |
+| `bn compile-game <image> [--common-key k] [--target t] [-o dir]` | works (single-game build, artifacts only) |
+| `bn make-demo-disc <out.iso> [--wbfs]` | works (synthetic disc with a self-written program) |
+| `bn test` | works |
+| `bn compile-system`, `bn package`, `bn sign` | **not implemented** (M7/M10) |
+
+### Trying the build pipeline without game data
+
+```bash
+cargo build -p bn-build
+target/debug/bn make-demo-disc demo.iso
+cat > wiinative.toml <<'TOML'
+[build]
+target = "aarch64-apple-ios"
+[[games]]
+name = "Demo"
+path = "demo.iso"
+TOML
+target/debug/bn build --artifacts-only
+```
+
+### Your own games
+
+Point `[[games]]` at ISO or WBFS dumps of discs you own, and set
+`system.common_key` to a 16-byte file with your console's common key.
+RVZ/WIA/CISO/GCZ images must be converted to ISO first. Output lands in
+`build-output/` (configurable): `wac/` (artifacts, also the build cache),
+`obj/`, `libbn_aot.a`, `bn_aot_table.rs`, `build-report.txt`.
 
 ## How the AOT test build works
 

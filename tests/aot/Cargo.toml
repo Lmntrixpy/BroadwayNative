@@ -16,6 +16,8 @@ bn-aot-dispatcher.workspace = true
 bn-test-framework.workspace = true
 
 [build-dependencies]
+bn-build-manager.workspace = true
+bn-aot-container.workspace = true
 bn-ppc-analysis.workspace = true
 bn-ppc-recompiler.workspace = true
 bn-ppc-optimizer.workspace = true

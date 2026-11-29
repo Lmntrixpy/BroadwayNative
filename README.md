@@ -17,10 +17,10 @@ feature is a **hybrid ahead-of-time (AOT)** execution model:
   this for normally signed apps, and BroadwayNative's design does not depend
   on it.
 
-> **Project status: early development (M0 to M4).** There is a working,
+> **Project status: early development (M0 to M5).** There is a working,
 > tested PowerPC → IR → AArch64 pipeline that runs natively on Apple Silicon
 > and is checked against the interpreter. There is **no** Wii hardware
-> emulation, no IOS, no NAND, no disc support and no iOS app yet, so nothing
+> emulation, no IOS, no NAND and no iOS app yet, so nothing
 > here can run Wii software yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## What works today
@@ -36,9 +36,12 @@ feature is a **hybrid ahead-of-time (AOT)** execution model:
 | AArch64 back end (Apple toolchain, linear-scan register allocation) | implemented, tested |
 | AOT runtime + dispatcher (native ↔ interpreter switching, code validation) | implemented, tested |
 | Native AOT vs. interpreter differential tests on Apple Silicon | passing |
-| DOL loader | implemented, tested |
-| `bn` CLI | `disasm`, `inspect` (DOL), `compile-ppc`, `compile-dol`, `test` work; `build`/`compile-game`/`compile-system`/`package`/`sign` report "not implemented" |
-| Hollywood, Starlet, DSP, GX, IOS, NAND, discs, REL/ELF, System Menu, iOS app | **not implemented** |
+| DOL, REL (with relocation) and ELF loaders | implemented, tested |
+| Wii discs: ISO, WBFS, partition decryption (your own common key), FST, DOL/REL extraction | implemented, tested with synthetic discs |
+| WAC artifact container | implemented, tested |
+| `bn build`: multi-game AOT build with deduplication and caching → static library + entry table | implemented, tested |
+| `bn` CLI | `disasm`, `inspect`, `compile-ppc`, `compile-dol`, `compile-game`, `build`, `make-demo-disc`, `test` work; `compile-system`/`package`/`sign` and IPA creation report "not implemented" |
+| Hollywood, Starlet, DSP, GX, IOS, NAND, System Menu, iOS app | **not implemented** |
 
 ## Repository layout
 
@@ -60,6 +63,7 @@ cargo run -p bn-build -- help                           # the `bn` CLI
 cargo run -p bn-build -- disasm prog.bin --base 0x80003000
 cargo run -p bn-build -- compile-ppc prog.bin --base 0x80003000 -o prog.s --emit-ir
 cargo run -p bn-build -- compile-dol game.dol -o game.s # your own legally obtained DOL
+cargo run -p bn-build -- build --config wiinative.toml --artifacts-only
 ```
 
 See [`docs/BUILD.md`](docs/BUILD.md) for details.

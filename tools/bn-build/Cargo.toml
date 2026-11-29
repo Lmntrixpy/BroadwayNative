@@ -16,6 +16,9 @@ bn-inspect.workspace = true
 bn-loaders.workspace = true
 bn-ppc-optimizer.workspace = true
 bn-ppc-recompiler.workspace = true
+bn-build-manager.workspace = true
+bn-disc.workspace = true
+bn-test-framework.workspace = true
 
 [lints]
 workspace = true

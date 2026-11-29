@@ -7,8 +7,19 @@ license.workspace = true
 publish = false
 
 [dependencies]
+bn-disc.workspace = true
+bn-loaders.workspace = true
+bn-aot-container.workspace = true
+bn-ppc-recompiler.workspace = true
+bn-ppc-optimizer.workspace = true
+bn-ppc-analysis.workspace = true
+bn-ppc-registers.workspace = true
+bn-aarch64-codegen.workspace = true
 serde.workspace = true
 toml.workspace = true
+
+[dev-dependencies]
+bn-test-framework.workspace = true
 
 [lints]
 workspace = true

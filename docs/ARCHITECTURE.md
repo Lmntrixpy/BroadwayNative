@@ -75,9 +75,13 @@ Crate directory names follow the project brief; Rust package names carry the
 `bn-hollywood`, `bn-starlet`, `bn-wii-memory`, `bn-wii-gpu`, `bn-wii-dsp`,
 `bn-wii-input`, `bn-scheduler`, `bn-machine`, `bn-core`.
 
-### System software and content (M5/M7+)
-`bn-loaders` (DOL implemented; REL/ELF planned), `bn-disc`, `bn-nand`,
-`bn-ios-emulation`, `bn-ios-services`, `bn-channels`.
+### System software and content
+* `bn-loaders`: DOL, REL (parse + relocate) and ELF executables.
+* `bn-disc`: ISO/WBFS images, partitions, decryption with the user's key,
+  FST, extraction of the main DOL and RELs.
+* `bn-aot-container`: the WAC build artifact format.
+* Planned (M7+): `bn-nand`, `bn-ios-emulation`, `bn-ios-services`,
+  `bn-channels`.
 
 > Naming note: in this project **"IOS" means the Wii's Starlet operating
 > system**, not Apple's iOS. Crates for Apple platform integration would be
@@ -86,8 +90,9 @@ Crate directory names follow the project brief; Rust package names carry the
 ### Build tooling
 * `tools/bn-build`: the `bn` CLI.
 * `tools/bn-inspect`: inspection helpers shared by the CLI.
-* `bn-build-manager`, `bn-package-manager`: the multi-game build pipeline and
-  IPA packaging (M5/M10, not implemented yet).
+* `bn-build-manager`: `wiinative.toml` and the multi-game build pipeline
+  (implemented up to the static library + entry table).
+* `bn-package-manager`: IPA packaging and signing (M10, not implemented).
 * `bn-test-framework`: shared test programs, deterministic RNG, state
   comparison and an IR-evaluating dispatcher back end for differential
   testing.
@@ -148,5 +153,11 @@ snapshots, status codes) with the core.
 
 | Crate | Used by | Licence |
 |-------|---------|---------|
-| (none yet) | | |
+| `serde`, `serde_core`, `serde_derive` | bn-build-manager (config) | MIT OR Apache-2.0 |
+| `toml` (+ `toml_parser`, `toml_datetime`, `toml_writer`, `serde_spanned`, `winnow`, `indexmap`, `hashbrown`, `equivalent`) | bn-build-manager (config) | MIT OR Apache-2.0 / MIT |
+| `aes` (+ `cipher`, `inout`, `crypto-common`, `hybrid-array`, `typenum`, `cpufeatures`, `cpubits`, `libc`, `cfg-if`) | bn-disc (partition decryption) | MIT OR Apache-2.0 |
+| `sha2` (+ `digest`, `block-buffer`, `const-oid`) | bn-aot-container, bn-build-manager | MIT OR Apache-2.0 |
+| `proc-macro2`, `quote`, `syn`, `unicode-ident` | serde_derive (build time) | MIT OR Apache-2.0 (+ Unicode-3.0) |
+
+`cargo metadata` is the source of truth; re-check licences when updating.
 | D7 | Backward branches inside a region decrement a downcount and can exit | Guarantees that native loops return to the dispatcher so interrupts and scheduling can run. |

@@ -52,6 +52,20 @@ pub struct AotEntry {
     pub code_hash: u64,
 }
 
+/// All native regions compiled from one guest module (e.g. a game's main
+/// DOL). The build pipeline generates one per module; at runtime the app
+/// selects the modules of the running title.
+#[derive(Debug, Clone, Copy)]
+pub struct AotModule {
+    /// Human-readable module name, e.g. `RBNE01:main.dol`.
+    pub name: &'static str,
+    /// Six-character game ID of the disc the module came from.
+    pub game_id: &'static str,
+    /// SHA-256 (hex) of the module file the code was compiled from.
+    pub source_sha256: &'static str,
+    pub entries: &'static [AotEntry],
+}
+
 /// Calls a native region.
 ///
 /// # Safety

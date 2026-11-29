@@ -73,6 +73,47 @@ guest code currently in memory has the fingerprint (`bn_common::code_fingerprint
 recorded at compile time; otherwise the region is never used and the code is
 interpreted. `icbi` clears all checks.
 
+## Multi-game build (`bn build`)
+
+```text
+wiinative.toml ─▶ for each enabled game: open ISO/WBFS ─▶ decrypt data partition
+   ─▶ main DOL + all .rel files ─▶ per module: SHA-256 ─▶ cache key
+   ─▶ cache hit (valid, compatible WAC in out/wac/)?  reuse
+      else compile (DOL) / record as interpreted (REL) ─▶ assemble with
+      `xcrun --sdk <sdk> clang -target <triple>` ─▶ write WAC
+   ─▶ link stage: out/libbn_aot.a + out/bn_aot_table.rs (MODULES table)
+   ─▶ IPA build/sign: not implemented (M9/M10) → reported, non-zero exit
+      unless --artifacts-only
+```
+
+* **Cache key** = SHA-256 of (module SHA-256, compiler version, CpuState
+  layout version, target, options). Identical modules across games are
+  compiled once (*deduplicated*); unchanged modules are reused by later
+  builds (*cached*).
+* **Symbols** are prefixed with the cache key (`bn_aot_<key12>_<pc>`), so
+  modules never collide in the shared archive.
+* **Entry table**: `MODULES: &[AotModule]` (name, game ID, source hash,
+  entries). Different games use the same guest addresses, so the runtime
+  selects the modules of the running title; region fingerprints protect
+  against using the wrong code anyway. `tests/aot` compiles and runs a
+  table produced by the same generator.
+* **REL modules** are recorded as interpreter-only: the game links them at
+  runtime at addresses BroadwayNative cannot know at build time.
+* Adding games later means re-running `bn build` (and, once M9/M10 exist,
+  re-signing the app); unknown games run in the interpreter.
+
+## WAC artifacts (`bn-aot-container`)
+
+Versioned, SHA-256-protected container per module: metadata, region table
+(guest PC → symbol, fingerprint, code ranges), symbols, the Mach-O object,
+assembly, interpreter fallback list and imported helper symbols. Parsing
+validates magic, version, sizes, section bounds/overlap/duplicates, the
+integrity hash and required metadata; `check_compatible` rejects artifacts
+for another target, compiler version or CpuState layout. **WACs are
+build-time inputs to the linker; nothing executable is loaded from them at
+runtime.** Mapping is per region entry (no instruction-level PPC↔ARM64 map
+yet).
+
 ## Testing
 
 * `crates/ppc-recompiler/tests/ir_differential.rs`: runs the optimized IR
@@ -102,8 +143,8 @@ to the interpreter.
   dispatcher).
 * AOT table is keyed by effective address and assumes stable instruction
   address translation (validated by fingerprints, not by mapping).
-* Not yet: FP/paired-single lifting, OE forms, `lmw`/`stmw`, the WAC artifact
-  container (M5), REL relocation-aware compilation (M5).
+* Not yet: FP/paired-single lifting, OE forms, `lmw`/`stmw`, AOT for RELs
+  at predicted load addresses.
 
 ## Why not JIT
 
