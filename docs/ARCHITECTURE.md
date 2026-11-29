@@ -56,7 +56,8 @@ Crate directory names follow the project brief; Rust package names carry the
 * `bn-ppc-ir`: target-independent SSA IR (blocks, phis, CFG, dominators,
   builder, verifier, printer).
 * `bn-ppc-analysis`: discovers code regions and basic blocks in guest code.
-* `bn-ppc-recompiler`: lifts PowerPC instructions to IR (the "front end").
+* `bn-ppc-recompiler`: lifts PowerPC instructions to IR (the "front end")
+  and drives the whole AOT pipeline (`compile_region`, `compile_program`).
 * `bn-ppc-optimizer`: IR passes (SSA construction, const folding, CSE, DCE,
   CFG simplification, redundant write-back removal).
 
@@ -88,7 +89,10 @@ Crate directory names follow the project brief; Rust package names carry the
 * `bn-build-manager`, `bn-package-manager`: the multi-game build pipeline and
   IPA packaging (M5/M10, not implemented yet).
 * `bn-test-framework`: shared test programs, deterministic RNG, state
-  comparison for differential testing.
+  comparison and an IR-evaluating dispatcher back end for differential
+  testing.
+* `tests/aot` (`bn-aot-tests`): native AOT ↔ interpreter differential tests;
+  its `build.rs` is a miniature of the eventual `bn build` flow.
 
 ## 4. Hybrid AOT execution
 

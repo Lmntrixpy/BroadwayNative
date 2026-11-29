@@ -1,1 +1,263 @@
-fn main() {}
+//! `bn`: the BroadwayNative command-line tool.
+//!
+//! Commands that belong to later milestones exist so the interface is stable,
+//! but they fail with an explicit "not implemented" error instead of
+//! pretending to work.
+
+use bn_common::parse_u32;
+use bn_inspect::{compile_dol, compile_raw, disasm, dol_info, ir_listing, report};
+use bn_loaders::dol::Dol;
+use bn_ppc_optimizer::Level;
+use bn_ppc_recompiler::Options;
+use std::process::ExitCode;
+
+const HELP: &str = "\
+bn - BroadwayNative build and inspection tool
+
+USAGE:
+    bn <command> [options]
+
+WORKING COMMANDS:
+    disasm <file> --base <addr>            Disassemble a raw big-endian PowerPC binary
+    disasm <file.dol>                      Disassemble the text sections of a DOL
+    inspect <file.dol>                     Show DOL header information
+    compile-ppc <file> --base <addr> [--entry <addr>]... [-o out.s] [-O<n>] [--emit-ir]
+                                           AOT-compile a raw binary to AArch64 assembly
+    compile-dol <file.dol> [-o out.s] [--max-regions N] [-O<n>] [--emit-ir]
+                                           AOT-compile a DOL (entry point and reachable code)
+    test                                   Run the full test suite (cargo test --workspace)
+    help                                   Show this help
+
+NOT IMPLEMENTED YET (see docs/ROADMAP.md):
+    build [--config wiinative.toml]        Multi-game AOT build + IPA        (M5/M10)
+    compile-game <image.iso>               Compile a disc image               (M5)
+    compile-system                         Compile System Menu / NAND titles  (M5/M7)
+    package                                Package the iOS application        (M10)
+    sign                                   Code-sign the application          (M10)
+";
+
+type Result<T> = std::result::Result<T, String>;
+
+struct Args {
+    rest: Vec<String>,
+}
+
+impl Args {
+    fn flag(&mut self, name: &str) -> bool {
+        if let Some(i) = self.rest.iter().position(|a| a == name) {
+            self.rest.remove(i);
+            true
+        } else {
+            false
+        }
+    }
+    fn value(&mut self, names: &[&str]) -> Result<Option<String>> {
+        if let Some(i) = self.rest.iter().position(|a| names.contains(&a.as_str())) {
+            if i + 1 >= self.rest.len() {
+                return Err(format!("{} needs a value", self.rest[i]));
+            }
+            let v = self.rest.remove(i + 1);
+            self.rest.remove(i);
+            Ok(Some(v))
+        } else {
+            Ok(None)
+        }
+    }
+    fn values(&mut self, name: &str) -> Result<Vec<String>> {
+        let mut out = Vec::new();
+        while let Some(v) = self.value(&[name])? {
+            out.push(v);
+        }
+        Ok(out)
+    }
+    fn level(&mut self) -> Level {
+        for n in 0..=2 {
+            if self.flag(&format!("-O{n}")) {
+                return Level::from_number(n);
+            }
+        }
+        Level::O2
+    }
+    fn positional(&mut self, what: &str) -> Result<String> {
+        if self.rest.is_empty() || self.rest[0].starts_with('-') {
+            return Err(format!("missing {what}"));
+        }
+        Ok(self.rest.remove(0))
+    }
+    fn done(&self) -> Result<()> {
+        if self.rest.is_empty() {
+            Ok(())
+        } else {
+            Err(format!("unexpected arguments: {}", self.rest.join(" ")))
+        }
+    }
+}
+
+fn addr(s: &str) -> Result<u32> {
+    parse_u32(s).ok_or_else(|| format!("invalid address or number: {s}"))
+}
+
+fn read(path: &str) -> Result<Vec<u8>> {
+    std::fs::read(path).map_err(|e| format!("cannot read {path}: {e}"))
+}
+
+fn write_output(path: Option<String>, text: &str) -> Result<()> {
+    match path {
+        Some(p) => std::fs::write(&p, text).map_err(|e| format!("cannot write {p}: {e}")),
+        None => {
+            print!("{text}");
+            Ok(())
+        }
+    }
+}
+
+fn not_implemented(cmd: &str, milestone: &str) -> Result<()> {
+    Err(format!(
+        "`bn {cmd}` is not implemented yet (planned for milestone {milestone}, see docs/ROADMAP.md). \
+         Nothing was built."
+    ))
+}
+
+fn run(cmd: &str, mut a: Args) -> Result<()> {
+    match cmd {
+        "help" | "--help" | "-h" => {
+            print!("{HELP}");
+            Ok(())
+        }
+        "disasm" => {
+            let file = a.positional("input file")?;
+            let base = a.value(&["--base"])?;
+            a.done()?;
+            let bytes = read(&file)?;
+            match base {
+                Some(b) => print!("{}", disasm(addr(&b)?, &bytes)),
+                None => {
+                    let dol = Dol::parse(&bytes).map_err(|e| {
+                        format!("{file}: not a valid DOL ({e}); use --base for raw binaries")
+                    })?;
+                    for s in dol.text_sections() {
+                        println!("; text{} at 0x{:08X}", s.index, s.address);
+                        print!("{}", disasm(s.address, dol.section_bytes(s)));
+                    }
+                }
+            }
+            Ok(())
+        }
+        "inspect" => {
+            let file = a.positional("input file")?;
+            a.done()?;
+            let bytes = read(&file)?;
+            match Dol::parse(&bytes) {
+                Ok(dol) => {
+                    print!("{}", dol_info(&dol));
+                    Ok(())
+                }
+                Err(e) => Err(format!(
+                    "{file}: not a DOL ({e}). Disc images (ISO/WBFS), WAD and NAND inspection are not implemented yet (M5/M7)."
+                )),
+            }
+        }
+        "compile-ppc" => {
+            let file = a.positional("input file")?;
+            let base = addr(&a.value(&["--base"])?.ok_or("--base <addr> is required")?)?;
+            let mut entries = a
+                .values("--entry")?
+                .iter()
+                .map(|e| addr(e))
+                .collect::<Result<Vec<_>>>()?;
+            if entries.is_empty() {
+                entries.push(base);
+            }
+            let out = a.value(&["-o", "--output"])?;
+            let emit_ir = a.flag("--emit-ir");
+            let max = a
+                .value(&["--max-regions"])?
+                .map(|v| addr(&v))
+                .transpose()?
+                .unwrap_or(1024);
+            let opts = Options {
+                level: a.level(),
+                ..Options::default()
+            };
+            a.done()?;
+            let module = compile_raw(base, &read(&file)?, &entries, &opts, max as usize);
+            finish_compile(module, out, emit_ir)
+        }
+        "compile-dol" => {
+            let file = a.positional("input file")?;
+            let out = a.value(&["-o", "--output"])?;
+            let emit_ir = a.flag("--emit-ir");
+            let max = a
+                .value(&["--max-regions"])?
+                .map(|v| addr(&v))
+                .transpose()?
+                .unwrap_or(4096);
+            let opts = Options {
+                level: a.level(),
+                ..Options::default()
+            };
+            a.done()?;
+            let dol = Dol::parse(&read(&file)?).map_err(|e| format!("{file}: {e}"))?;
+            finish_compile(compile_dol(&dol, &opts, max as usize), out, emit_ir)
+        }
+        "test" => {
+            a.done()?;
+            let status = std::process::Command::new("cargo")
+                .args(["test", "--workspace"])
+                .status()
+                .map_err(|e| format!("cannot run cargo: {e}"))?;
+            if status.success() {
+                Ok(())
+            } else {
+                Err("test suite failed".into())
+            }
+        }
+        "build" => {
+            let cfg = a
+                .value(&["--config"])?
+                .unwrap_or_else(|| "wiinative.toml".into());
+            if !std::path::Path::new(&cfg).exists() {
+                return Err(format!(
+                    "configuration file {cfg} not found (see config/wiinative.example.toml)"
+                ));
+            }
+            not_implemented("build", "M5/M10")
+        }
+        "compile-game" => not_implemented("compile-game", "M5"),
+        "compile-system" => not_implemented("compile-system", "M5/M7"),
+        "package" => not_implemented("package", "M10"),
+        "sign" => not_implemented("sign", "M10"),
+        other => Err(format!("unknown command `{other}` (try `bn help`)")),
+    }
+}
+
+fn finish_compile(
+    module: bn_ppc_recompiler::Module,
+    out: Option<String>,
+    emit_ir: bool,
+) -> Result<()> {
+    eprint!("{}", report(&module));
+    if module.regions.is_empty() {
+        return Err("no region could be compiled; all code would run in the interpreter".into());
+    }
+    if emit_ir {
+        eprintln!("{}", ir_listing(&module));
+    }
+    write_output(out, &module.assembly())
+}
+
+fn main() -> ExitCode {
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    if args.is_empty() {
+        eprint!("{HELP}");
+        return ExitCode::from(2);
+    }
+    let cmd = args.remove(0);
+    match run(&cmd, Args { rest: args }) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::from(2)
+        }
+    }
+}

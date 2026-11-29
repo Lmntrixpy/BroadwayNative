@@ -14,37 +14,62 @@ feature is a **hybrid ahead-of-time (AOT)** execution model:
   self-modifying code, unanalysable regions, unsupported instructions) runs in
   a PowerPC interpreter.
 * **No JIT.** No native code is ever generated at runtime. iOS does not allow
-  this for App Store / normally signed apps, and BroadwayNative's design does
-  not depend on it.
+  this for normally signed apps, and BroadwayNative's design does not depend
+  on it.
 
-> **Project status: M0 (repository and architecture).** No emulation
-> functionality exists yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Project status: early development (M0 to M4).** There is a working,
+> tested PowerPC → IR → AArch64 pipeline that runs natively on Apple Silicon
+> and is checked against the interpreter. There is **no** Wii hardware
+> emulation, no IOS, no NAND, no disc support and no iOS app yet, so nothing
+> here can run Wii software yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## What works today
+
+| Component | Status |
+|-----------|--------|
+| PowerPC 750CL decoder (incl. paired singles, quantized load/store) + disassembler | implemented, tested |
+| PowerPC interpreter: integer, branch, load/store, CR, SPR, system, BAT MMU, exceptions | implemented, tested |
+| PowerPC interpreter: floating point / paired singles | implemented except the gaps listed in `docs/PPC.md` |
+| SSA IR with phi nodes, builder, verifier, dominators, reference evaluator | implemented, tested |
+| Optimizer: SSA construction, constant folding, CSE, DCE, CFG simplification | implemented, tested |
+| PPC → IR lifter (integer/branch/memory subset; the rest falls back to the interpreter) | implemented, tested |
+| AArch64 back end (Apple toolchain, linear-scan register allocation) | implemented, tested |
+| AOT runtime + dispatcher (native ↔ interpreter switching, code validation) | implemented, tested |
+| Native AOT vs. interpreter differential tests on Apple Silicon | passing |
+| DOL loader | implemented, tested |
+| `bn` CLI | `disasm`, `inspect` (DOL), `compile-ppc`, `compile-dol`, `test` work; `build`/`compile-game`/`compile-system`/`package`/`sign` report "not implemented" |
+| Hollywood, Starlet, DSP, GX, IOS, NAND, discs, REL/ELF, System Menu, iOS app | **not implemented** |
 
 ## Repository layout
 
 ```text
-crates/        Rust library crates (one responsibility each, prefix `bn-`)
-tools/bn-build The `bn` command-line tool
+crates/          Rust library crates (one responsibility each, prefix `bn-`)
+tools/bn-build   The `bn` command-line tool
 tools/bn-inspect Inspection helpers (disassembly, IR dumps, DOL info)
-tests/aot      Native AOT ↔ interpreter differential tests
-app/           Future SwiftUI/Metal iOS application (M9)
-docs/          Architecture and design documentation
-config/        Example build configuration (wiinative.example.toml)
+tests/aot        Native AOT ↔ interpreter differential tests
+app/             Future SwiftUI/Metal iOS application (M9)
+docs/            Architecture and design documentation
+config/          Example build configuration (wiinative.example.toml)
 ```
 
 ## Quick start (macOS, Apple Silicon)
 
 ```bash
-cargo test --workspace
+cargo test --workspace                                  # all tests, incl. native AOT
+cargo run -p bn-build -- help                           # the `bn` CLI
+cargo run -p bn-build -- disasm prog.bin --base 0x80003000
+cargo run -p bn-build -- compile-ppc prog.bin --base 0x80003000 -o prog.s --emit-ir
+cargo run -p bn-build -- compile-dol game.dol -o game.s # your own legally obtained DOL
 ```
 
-See [`docs/BUILD.md`](docs/BUILD.md).
+See [`docs/BUILD.md`](docs/BUILD.md) for details.
 
 ## Legal
 
 BroadwayNative ships **no** Nintendo software: no System Menu, IOS, firmware,
 keys or games. Users must supply their own legally obtained data. Do not
 commit such files to this repository (`.gitignore` blocks common formats).
+All test programs are written from scratch in Rust (`bn-test-framework`).
 
 ## License
 

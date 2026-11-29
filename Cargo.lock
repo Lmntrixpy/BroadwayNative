@@ -54,6 +54,9 @@ version = "0.1.0"
 dependencies = [
  "bn-common",
  "bn-inspect",
+ "bn-loaders",
+ "bn-ppc-optimizer",
+ "bn-ppc-recompiler",
 ]
 
 [[package]]

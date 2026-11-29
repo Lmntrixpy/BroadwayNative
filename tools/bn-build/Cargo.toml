@@ -12,6 +12,9 @@ path = "src/main.rs"
 [dependencies]
 bn-common.workspace = true
 bn-inspect.workspace = true
+bn-loaders.workspace = true
+bn-ppc-optimizer.workspace = true
+bn-ppc-recompiler.workspace = true
 
 [lints]
 workspace = true
