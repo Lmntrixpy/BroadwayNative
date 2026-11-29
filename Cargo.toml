@@ -21,6 +21,12 @@ missing_debug_implementations = "warn"
 all = { level = "warn", priority = -1 }
 
 [workspace.dependencies]
+# Third-party (licences checked against GPL-3.0, see docs/ARCHITECTURE.md §8)
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+sha2 = "0.11"
+aes = "0.9"
+# Workspace crates
 bn-common = { path = "crates/bn-common" }
 bn-memory = { path = "crates/bn-memory" }
 bn-ppc-registers = { path = "crates/ppc-registers" }
@@ -36,6 +42,9 @@ bn-aot-runtime = { path = "crates/aot-runtime" }
 bn-aot-dispatcher = { path = "crates/aot-dispatcher" }
 bn-loaders = { path = "crates/loaders" }
 bn-test-framework = { path = "crates/test-framework" }
+bn-disc = { path = "crates/disc" }
+bn-aot-container = { path = "crates/aot-container" }
+bn-build-manager = { path = "crates/build-manager" }
 bn-inspect = { path = "tools/bn-inspect" }
 
 [profile.dev]

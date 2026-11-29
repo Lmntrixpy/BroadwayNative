@@ -3,8 +3,7 @@
 # All referenced files must be legally obtained by you; none are distributed
 # with BroadwayNative.
 #
-# STATUS: the `bn build` pipeline that consumes this file is planned for
-# milestone M5 and is not implemented yet.
+# `bn build --config wiinative.toml` reads this file.
 
 [build]
 target = "aarch64-apple-ios"
@@ -12,11 +11,14 @@ optimization = 2
 include_system_menu = true
 include_shared_modules = true
 interpreter_fallback = true
+# output = "build-output"
 
 [system]
 nand_path = "nand/"
 system_menu_version = "4.3"
 region = "EUR"
+# 16-byte Wii common key from your own console (needed for encrypted discs).
+# common_key = "keys/common-key.bin"
 
 [compiler]
 backend = "aarch64"
