@@ -45,6 +45,13 @@ bn-test-framework = { path = "crates/test-framework" }
 bn-disc = { path = "crates/disc" }
 bn-aot-container = { path = "crates/aot-container" }
 bn-build-manager = { path = "crates/build-manager" }
+bn-wii-memory = { path = "crates/wii-memory" }
+bn-scheduler = { path = "crates/bn-scheduler" }
+bn-hollywood = { path = "crates/hollywood" }
+bn-starlet = { path = "crates/starlet" }
+bn-wii-gpu = { path = "crates/wii-gpu" }
+bn-wii-dsp = { path = "crates/wii-dsp" }
+bn-machine = { path = "crates/bn-machine" }
 bn-inspect = { path = "tools/bn-inspect" }
 
 [profile.dev]

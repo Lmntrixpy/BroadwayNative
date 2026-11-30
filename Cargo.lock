@@ -283,6 +283,9 @@ version = "0.1.0"
 [[package]]
 name = "bn-wii-memory"
 version = "0.1.0"
+dependencies = [
+ "bn-memory",
+]
 
 [[package]]
 name = "cfg-if"

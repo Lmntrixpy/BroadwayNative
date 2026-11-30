@@ -19,6 +19,9 @@ pub enum BusErrorKind {
     Unmapped,
     /// A device exists but does not support this access width.
     BadWidth,
+    /// The address belongs to a known device, but this register (or the
+    /// device itself) is not implemented by BroadwayNative yet.
+    Unimplemented,
 }
 
 /// A failed physical bus access. Carries enough information to trace it.
