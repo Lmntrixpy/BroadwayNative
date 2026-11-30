@@ -71,9 +71,16 @@ Crate directory names follow the project brief; Rust package names carry the
 * `bn-aot-dispatcher`: maps guest PCs to native entry points and switches
   between native code and the interpreter.
 
-### Wii hardware (M6+, not implemented yet)
-`bn-hollywood`, `bn-starlet`, `bn-wii-memory`, `bn-wii-gpu`, `bn-wii-dsp`,
-`bn-wii-input`, `bn-scheduler`, `bn-machine`, `bn-core`.
+### Wii hardware (M6, partial; see `HARDWARE.md`)
+* `bn-wii-memory`: MEM1/MEM2, MMIO routing (`Mmio` trait), DMA primitive.
+* `bn-scheduler`: cycle event queue, time base, decrementer.
+* `bn-hollywood`: PI interrupt controller, Hollywood IRQs, IPC, timer; owns
+  the GX command processor and the DSP interface.
+* `bn-wii-gpu`: GX command decoding into an abstract command list.
+* `bn-wii-dsp`: DSP interface (the DSP core is not implemented).
+* `bn-starlet`: ARM926EJ-S interpreter.
+* `bn-machine`: composes Broadway, bus, Hollywood, scheduler.
+* Planned: `bn-wii-input`, `bn-core`.
 
 ### System software and content
 * `bn-loaders`: DOL, REL (parse + relocate) and ELF executables.

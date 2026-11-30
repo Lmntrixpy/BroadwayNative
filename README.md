@@ -17,11 +17,12 @@ feature is a **hybrid ahead-of-time (AOT)** execution model:
   this for normally signed apps, and BroadwayNative's design does not depend
   on it.
 
-> **Project status: early development (M0 to M5).** There is a working,
+> **Project status: early development (M0 to M5 done, M6 partial).** There is a working,
 > tested PowerPC → IR → AArch64 pipeline that runs natively on Apple Silicon
-> and is checked against the interpreter. There is **no** Wii hardware
-> emulation, no IOS, no NAND and no iOS app yet, so nothing
-> here can run Wii software yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> and is checked against the interpreter, a multi-game AOT build pipeline,
+> and the first Wii hardware blocks. There is no IOS, no NAND, no video/
+> audio output, no DSP core and no iOS app yet, so nothing here can run Wii
+> software yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## What works today
 
@@ -41,7 +42,11 @@ feature is a **hybrid ahead-of-time (AOT)** execution model:
 | WAC artifact container | implemented, tested |
 | `bn build`: multi-game AOT build with deduplication and caching → static library + entry table | implemented, tested |
 | `bn` CLI | `disasm`, `inspect`, `compile-ppc`, `compile-dol`, `compile-game`, `build`, `make-demo-disc`, `test` work; `compile-system`/`package`/`sign` and IPA creation report "not implemented" |
-| Hollywood, Starlet, DSP, GX, IOS, NAND, System Menu, iOS app | **not implemented** |
+| Wii memory map, scheduler/time base, Hollywood interrupts + IPC + timer, machine composition | implemented, tested |
+| Starlet ARM926EJ-S interpreter (ARM + Thumb) | implemented, tested (no MMU) |
+| GX command-stream decoding | implemented, tested (no rendering) |
+| DSP interface (mailboxes, control) | implemented; **DSP core not implemented** |
+| VI, PE, MI, DI, SI, EXI, AI, IOS, NAND, System Menu, iOS app | **not implemented** |
 
 ## Repository layout
 

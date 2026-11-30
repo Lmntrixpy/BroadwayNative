@@ -70,8 +70,20 @@ empty placeholder that says so).
 - [ ] System Menu / NAND titles (`compile-system`, needs M7)
 - [ ] App build, signing and IPA packaging (needs M9/M10)
 
-## M6: Wii hardware: planned
-MEM1/MEM2, Hollywood, interrupts, DMA, Starlet ARM interpreter, DSP, GX.
+## M6: Wii hardware: **partial**
+- [x] MEM1/MEM2 physical map, MMIO routing, checked DMA primitive
+- [x] Cycle scheduler, time base and decrementer
+- [x] Hollywood: PI interrupt controller, Hollywood IRQs, IPC, timer/alarm,
+      GX pipe and DSP interface routing
+- [x] Machine composition (Broadway side) with interrupt-driven
+      integration tests
+- [x] Starlet ARM926EJ-S interpreter (ARM + Thumb, modes, exceptions, CP15)
+- [x] GX command-stream decoding (vertex formats, CP/XF/BP state)
+- [x] DSP interface (mailboxes, control register)
+- [ ] DSP core
+- [ ] VI, PE/CP registers, MI, DI, SI, EXI, AI, GPIO, OTP, crypto engines
+- [ ] Starlet bus view, Starlet MMU, Starlet in the machine
+- [ ] Hardware verification of IPC/IRQ bit assignments
 
 ## M7: IOS and NAND: planned
 NAND filesystem, IOS IPC, ES/FS/DI/…, title management, WAD.
