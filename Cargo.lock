@@ -250,6 +250,9 @@ version = "0.1.0"
 [[package]]
 name = "bn-scheduler"
 version = "0.1.0"
+dependencies = [
+ "bn-ppc-registers",
+]
 
 [[package]]
 name = "bn-starlet"
