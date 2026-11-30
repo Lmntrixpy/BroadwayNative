@@ -272,6 +272,9 @@ dependencies = [
 [[package]]
 name = "bn-starlet"
 version = "0.1.0"
+dependencies = [
+ "bn-memory",
+]
 
 [[package]]
 name = "bn-test-framework"
