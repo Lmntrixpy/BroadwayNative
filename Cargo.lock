@@ -136,6 +136,8 @@ version = "0.1.0"
 dependencies = [
  "bn-memory",
  "bn-scheduler",
+ "bn-wii-dsp",
+ "bn-wii-gpu",
  "bn-wii-memory",
 ]
 

@@ -12,18 +12,26 @@
 //!   clear) and mask for Broadway and Starlet.
 //! * **IPC** (`0x0D000000`–`0C`): message registers and the X1/X2/Y1/Y2
 //!   handshake with interrupt enables, for both sides.
+//! * **GX write-gather pipe** (`0x0C008000`, any width): bytes are fed to
+//!   the GX command processor (`bn-wii-gpu`); decoded commands queue in
+//!   [`Hollywood::gx_commands`]. The PI FIFO ring buffer in RAM is not
+//!   modelled (the pipe feeds the command processor directly).
+//! * **DSP interface** (`0x0C005000`, 16/32-bit): mailboxes and control
+//!   register (`bn-wii-dsp`; the DSP core itself is not implemented).
 //! * **Hollywood timer and alarm** (`0x0D000010`/`14`): 243 MHz / 128;
 //!   reaching the alarm raises Starlet IRQ 0.
 //!
 //! The same registers are visible at `0x0D800000` (Starlet's alias).
 //!
 //! ## Not implemented
-//! Everything else (CP, PE, VI, MI, DSP, DI, SI, EXI, AI, GPIO, OTP, AHB,
+//! Everything else (CP/PE registers, VI, MI, DI, SI, EXI, AI, GPIO, OTP, AHB,
 //! clocks, ...) returns `BusErrorKind::Unimplemented` with its address.
 //! IPC bit semantics and IRQ bit numbers follow public documentation
 //! (wiibrew) and are **not yet verified against hardware**.
 
 use bn_memory::{BusError, BusErrorKind, BusResult};
+use bn_wii_dsp::DspInterface;
+use bn_wii_gpu::{CommandProcessor, GxCommand, GxError};
 use bn_wii_memory::Mmio;
 
 /// PI interrupt cause bits.
@@ -186,6 +194,12 @@ pub struct Hollywood {
     pub arm_irq_flag: u32,
     pub arm_irq_mask: u32,
     pub alarm: u32,
+    pub gx: CommandProcessor,
+    /// Decoded GX commands not yet consumed by a renderer.
+    pub gx_commands: Vec<GxCommand>,
+    /// First GX decoding error (the failing pipe write is also a bus error).
+    pub gx_error: Option<GxError>,
+    pub dsp: DspInterface,
     timer_base: u32,
     timer_base_time: u64,
     now: u64,
@@ -202,7 +216,49 @@ fn unimplemented(addr: u32, size: u8, write: bool) -> BusError {
 
 impl Hollywood {
     pub fn new() -> Self {
-        Self::default()
+        Self {
+            dsp: DspInterface::new(),
+            ..Self::default()
+        }
+    }
+
+    fn gx_write(&mut self, addr: u32, size: u8, value: u32) -> BusResult<()> {
+        let bytes = value.to_be_bytes();
+        match self.gx.push(&bytes[4 - size as usize..]) {
+            Ok(cmds) => {
+                self.gx_commands.extend(cmds);
+                Ok(())
+            }
+            Err(e) => {
+                self.gx_error.get_or_insert(e);
+                Err(unimplemented(addr, size, true))
+            }
+        }
+    }
+
+    fn dsp_read(&mut self, addr: u32, size: u8) -> Option<u32> {
+        let off = addr - 0x0C00_5000;
+        match size {
+            2 => self.dsp.read16(off).map(u32::from),
+            4 => {
+                let hi = self.dsp.read16(off)? as u32;
+                let lo = self.dsp.read16(off + 2)? as u32;
+                Some(hi << 16 | lo)
+            }
+            _ => None,
+        }
+    }
+
+    fn dsp_write(&mut self, addr: u32, size: u8, value: u32) -> Option<()> {
+        let off = addr - 0x0C00_5000;
+        match size {
+            2 => self.dsp.write16(off, value as u16),
+            4 => {
+                self.dsp.write16(off, (value >> 16) as u16)?;
+                self.dsp.write16(off + 2, value as u16)
+            }
+            _ => None,
+        }
     }
 
     /// Current Hollywood timer value.
@@ -246,7 +302,12 @@ impl Hollywood {
         } else {
             0
         };
-        self.pi_cause | hw
+        let dsp = if self.dsp.interrupt() {
+            pi_cause::DSP
+        } else {
+            0
+        };
+        self.pi_cause | hw | dsp
     }
 
     /// Broadway's external interrupt line.
@@ -350,6 +411,11 @@ impl Hollywood {
 
 impl Mmio for Hollywood {
     fn mmio_read(&mut self, addr: u32, size: u8) -> BusResult<u32> {
+        if (0x0C00_5000..0x0C00_5200).contains(&addr) {
+            return self
+                .dsp_read(addr, size)
+                .ok_or_else(|| unimplemented(addr, size, false));
+        }
         if size != 4 {
             return Err(BusError {
                 addr,
@@ -368,6 +434,14 @@ impl Mmio for Hollywood {
     }
 
     fn mmio_write(&mut self, addr: u32, size: u8, value: u32) -> BusResult<()> {
+        if (0x0C00_8000..0x0C00_8020).contains(&addr) {
+            return self.gx_write(addr, size, value);
+        }
+        if (0x0C00_5000..0x0C00_5200).contains(&addr) {
+            return self
+                .dsp_write(addr, size, value)
+                .ok_or_else(|| unimplemented(addr, size, true));
+        }
         if size != 4 {
             return Err(BusError {
                 addr,
@@ -453,7 +527,7 @@ mod tests {
         let mut h = Hollywood::new();
         for a in [
             0x0C00_2000u32,
-            0x0C00_5000,
+            0x0C00_5012,
             0x0D00_6000,
             0x0D00_0040,
             0x0C00_3024,
@@ -468,6 +542,35 @@ mod tests {
             h.mmio_read(0x0C00_3000, 2).unwrap_err().kind,
             BusErrorKind::BadWidth
         );
+    }
+
+    #[test]
+    fn gx_pipe_and_dsp_interface() {
+        let mut h = Hollywood::new();
+        // LOAD_CP_REG(0x50) written as byte + byte + word through the pipe.
+        h.mmio_write(0x0C00_8000, 1, 0x08).unwrap();
+        h.mmio_write(0x0C00_8000, 1, 0x50).unwrap();
+        h.mmio_write(0x0C00_8000, 4, 0x0000_0200).unwrap();
+        assert_eq!(
+            h.gx_commands,
+            vec![GxCommand::LoadCp {
+                reg: 0x50,
+                value: 0x200
+            }]
+        );
+        assert!(h.mmio_write(0x0C00_8000, 1, 0x77).is_err());
+        assert!(matches!(
+            h.gx_error,
+            Some(GxError::UnknownOpcode { opcode: 0x77, .. })
+        ));
+        // DSP mail via a 32-bit write; DSP interrupt reaches the PI.
+        h.mmio_write(0x0C00_5000, 4, 0x1234_5678).unwrap();
+        assert_eq!(h.dsp.dsp_take_mail(), Some(0x1234_5678));
+        h.mmio_write(0x0C00_500A, 2, bn_wii_dsp::csr::DSPINTMSK as u32)
+            .unwrap();
+        h.dsp.dsp_raise_interrupt();
+        h.pi_mask = pi_cause::DSP;
+        assert!(h.ppc_external_interrupt());
     }
 
     #[test]
