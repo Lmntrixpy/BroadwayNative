@@ -7,6 +7,9 @@ license.workspace = true
 publish = false
 
 [dependencies]
+bn-memory.workspace = true
+bn-wii-memory.workspace = true
+bn-scheduler.workspace = true
 
 [lints]
 workspace = true

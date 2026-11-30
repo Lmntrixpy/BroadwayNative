@@ -133,6 +133,11 @@ dependencies = [
 [[package]]
 name = "bn-hollywood"
 version = "0.1.0"
+dependencies = [
+ "bn-memory",
+ "bn-scheduler",
+ "bn-wii-memory",
+]
 
 [[package]]
 name = "bn-inspect"
@@ -165,6 +170,16 @@ dependencies = [
 [[package]]
 name = "bn-machine"
 version = "0.1.0"
+dependencies = [
+ "bn-aot-dispatcher",
+ "bn-hollywood",
+ "bn-memory",
+ "bn-ppc-asm",
+ "bn-ppc-interpreter",
+ "bn-ppc-registers",
+ "bn-scheduler",
+ "bn-wii-memory",
+]
 
 [[package]]
 name = "bn-macho-writer"

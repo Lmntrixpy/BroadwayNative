@@ -7,6 +7,16 @@ license.workspace = true
 publish = false
 
 [dependencies]
+bn-memory.workspace = true
+bn-wii-memory.workspace = true
+bn-hollywood.workspace = true
+bn-scheduler.workspace = true
+bn-ppc-registers.workspace = true
+bn-ppc-interpreter.workspace = true
+bn-aot-dispatcher.workspace = true
+
+[dev-dependencies]
+bn-ppc-asm.workspace = true
 
 [lints]
 workspace = true
